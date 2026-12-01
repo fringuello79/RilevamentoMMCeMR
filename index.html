@@ -673,73 +673,98 @@ const L_ = () => num(S.meta.staggia) || S.step || 2;
 const wTail = () => S.stations.length ? Math.max(...S.stations.map(x => x.prog)) + L_() / 2 : 0;
 const steepest = () => { const A = analyze(); return A ? A.pm : null; };
 const hasShot = id => S.photos.some(p => p.shot === id);
+const SVG_CAL = `<svg viewBox="0 0 340 170" style="width:100%;max-width:420px;display:block;margin:8px auto" aria-label="Rotazione dell'iPhone di mezzo giro"><g font-size="12" fill="currentColor">
+<text x="10" y="16" font-weight="700">MISURA 1 (visto dall'alto)</text>
+<rect x="10" y="30" width="320" height="16" rx="3" fill="#c8a96a"/><text x="250" y="60" font-size="11">staggia</text>
+<rect x="110" y="22" width="110" height="32" rx="8" fill="#1F3864"/><circle cx="122" cy="38" r="5" fill="#fff"/><text x="132" y="42" fill="#fff" font-size="10">fotocamera</text>
+<text x="10" y="96" font-weight="700">MISURA 2: mezzo giro, schermo sempre al cielo</text>
+<rect x="10" y="110" width="320" height="16" rx="3" fill="#c8a96a"/>
+<rect x="110" y="102" width="110" height="32" rx="8" fill="#1F3864"/><circle cx="208" cy="118" r="5" fill="#fff"/><text x="122" y="122" fill="#fff" font-size="10">fotocamera</text>
+<path d="M60 52 C 20 60, 20 76, 52 80" fill="none" stroke="#b3261e" stroke-width="3"/><path d="M50 74 l8 6 l-8 6z" fill="#b3261e"/><text x="74" y="76" font-size="11" fill="#b3261e">mezzo giro</text>
+<text x="10" y="158" font-size="11">Stesso punto della staggia. NON capovolgere l'iPhone.</text></g></svg>`;
+const SVG_STAG = `<svg viewBox="0 0 340 150" style="width:100%;max-width:420px;display:block;margin:8px auto" aria-label="Staggie consecutive lungo la salita"><g font-size="12" fill="currentColor">
+<path d="M10 130 L330 40" stroke="currentColor" stroke-opacity=".4" stroke-width="2"/>
+<g stroke-width="7" stroke-linecap="round"><path d="M20 127 L100 105" stroke="#2E75B6"/><path d="M106 103 L186 81" stroke="#2E75B6" stroke-opacity=".7"/><path d="M192 79 L272 57" stroke="#2E75B6" stroke-opacity=".45"/></g>
+<text x="40" y="104">1</text><text x="126" y="82">2</text><text x="212" y="60">3</text>
+<text x="8" y="146" font-size="11">inizio salita = coda della 1ª staggia</text><text x="250" y="30" font-size="11">cima</text>
+<text x="150" y="128" font-size="11">la coda va dove c'era la testa</text></g></svg>`;
 const STEPS = [
   { ph: 'Preparazione', t: 'Come funziona',
-    d: ['Fai UNA salita con la staggia, misurando la pendenza a staggie consecutive, senza buchi.', 'Poi UNA discesa, fermandoti nel punto più ripido per foto e verifiche.', 'In ogni schermata leggi, esegui e premi Avanti. Puoi sempre tornare Indietro.', 'Ti servono: staggia o livella lunga (ideale 2 m), telefono e, se puoi, un metro e una persona che faccia da scala nelle foto.'],
-    why: 'Misurare a staggie consecutive dà il profilo completo della rampa: pendenza massima, lunghezza dei tratti oltre il 10, 15 e 20 % e lunghezza totale, senza stime.' },
+    d: ['Salirai la rampa UNA volta, misurando con la staggia.', 'La scenderai UNA volta, facendo foto e controlli.', 'In ogni schermata: leggi, fai quello che c\'è scritto, premi Avanti.', 'Porta con te: staggia, iPhone, metro a ruota, Garmin al polso.'] },
   { ph: 'Preparazione', t: 'Dati iniziali', fields: ['luogo', 'comune', 'presenti', 'meteo', 'temp', 'staggia'],
-    d: ['Compila i campi. Puoi dettare con il microfono.', 'Per le condizioni guarda il fondo: asciutto, umido, bagnato, brina.'],
-    why: 'L\'aderenza dipende dalle condizioni del momento: vanno registrate insieme alle misure.',
+    d: ['Scrivi il nome della strada.', 'Scrivi chi c\'è con te.', 'Guarda il fondo stradale e scegli com\'è: asciutto, umido, bagnato, brina.', 'Scrivi quanto è lunga la staggia (per esempio 2).'],
     chk: () => !S.meta.luogo ? 'Manca il nome della strada.' : (!num(S.meta.staggia) ? 'Manca la lunghezza della staggia.' : '') },
-  { ph: 'Preparazione', t: 'Attiva i sensori', act: 'sensors',
-    d: ['Tocca il pulsante qui sotto e consenti movimento e posizione.', 'Aspetta che compaia "Sensori attivi" e una precisione GPS (±… m).', 'Avvia ora anche l\'attività sul Garmin (se puoi, registrazione ogni secondo): la traccia servirà a ricostruire il percorso con gli orari.'],
-    why: 'L\'accelerometro misura la pendenza; il GPS georeferenzia misure e foto.',
+  { ph: 'Preparazione', t: 'Accendi i sensori', act: 'sensors',
+    d: ['Premi il pulsante blu qui sotto.', 'Se l\'iPhone chiede il permesso, premi Consenti.', 'Avvia l\'attività sul Garmin.'],
     chk: () => G.n ? '' : 'Sensori non attivi.' },
-  { ph: 'Preparazione', t: 'Taratura del telefono', act: 'calib',
-    d: ['Appoggia la staggia a terra in un punto qualsiasi (va bene anche in pendenza) e il telefono sopra, schermo in alto, lato lungo lungo la staggia.', 'Premi Misura 1 e non toccare per 3 secondi.', 'Ruota SOLO il telefono di 180° (la parte alta va dove c\'era il fondo), stessa posizione sulla staggia, e premi Misura 2.'],
-    why: 'La media delle due letture opposte annulla l\'errore proprio del sensore (metodo dell\'inversione).',
+  { ph: 'Preparazione', t: 'Taratura dell\'iPhone', act: 'calib', svg: SVG_CAL,
+    d: ['Appoggia la staggia a terra.', 'Metti l\'iPhone sdraiato sopra la staggia: schermo verso il cielo, lato lungo dell\'iPhone lungo la staggia.', 'Premi Misura 1. Non toccare niente per 3 secondi.', 'Gira l\'iPhone di MEZZO GIRO restando sdraiato, come una lancetta che passa dalle 12 alle 6. Lo schermo resta verso il cielo; la fotocamera adesso guarda dall\'altra parte. Rimettilo nello stesso punto della staggia.', 'Premi Misura 2. Non toccare niente per 3 secondi.'],
+    why: 'Le due misure opposte cancellano il piccolo errore del sensore dell\'iPhone.',
     chk: () => S.calib.how === 'nessuna' ? 'Taratura non eseguita.' : '' },
-  { ph: 'Base della rampa', t: 'Foto F01 · imbocco', shot: 'F01',
-    d: ['Mettiti sulla strada principale, davanti all\'inizio della salita, in asse.', 'Telefono orizzontale, ad altezza occhi.', 'Inquadra tutta la rampa e un riferimento fisso (civico, palo, cancello).'] },
-  { ph: 'Base della rampa', t: 'Foto F02 · persona per scala', shot: 'F02', opt: 1,
-    d: ['Se c\'è qualcuno con te, chiedigli di fermarsi in piedi a metà rampa.', 'Scatta dallo stesso punto della F01.', 'Se sei solo, premi Avanti.'],
-    why: 'Una persona di altezza nota rende leggibile la scala della salita.' },
-  { ph: 'Base della rampa', t: 'Punto di conferimento alternativo', shot: 'F11', fields: ['alt', 'altGps', 'altDist'],
-    d: ['Cerca vicino alla base un\'area in piano, fuori dalla carreggiata, dove il mezzo può fermarsi in sicurezza e gli utenti possono portare i contenitori.', 'Mettiti lì, premi "Usa posizione" e scatta la foto con la rampa sullo sfondo.', 'Descrivi l\'area e stima la distanza dalle abitazioni.'],
-    why: 'La misura di tutela va accompagnata da un\'alternativa concreta per gli utenti.' },
-  { ph: 'Salita', t: 'Prima stazione', d: () => [`Metti la CODA della staggia esattamente dove inizia la salita, in asse con la strada.`, `Ogni misura copre una staggia (${fx(L_(), 1)} m).`, 'Telefono sulla staggia, schermo in alto, lato lungo lungo la staggia, parte alta verso monte.', 'Nella prossima schermata: aspetta "stabile ✓", premi Registra e poi sposta la staggia in avanti, mettendo la coda dove prima c\'era la testa.'],
-    why: 'Le staggie consecutive coprono il 100 % della rampa: nessun tratto ripido sfugge e la lunghezza si calcola da sola.' },
-  { ph: 'Salita', t: 'Misura della salita', act: 'loop',
-    d: ['Staggia in asse, telefono sopra, aspetta "stabile ✓", premi Registra (3 s fermo).', 'Sposta la staggia: coda dove c\'era la testa. Ripeti fino in cima.', 'Se vedi muschio, buche, griglie o gradini premi "Foto qui" e detta una nota.'],
+  { ph: 'Base della rampa', t: 'Foto F01 · inizio della salita', shot: 'F01',
+    cf: 'L\'inizio della salita visto dal basso, con tutta la rampa davanti.',
+    come: 'Stai in piedi sulla strada principale, davanti alla rampa, al centro. iPhone in orizzontale, all\'altezza degli occhi. Nella foto si deve vedere anche il numero civico o un palo.' },
+  { ph: 'Base della rampa', t: 'Foto F02 · una persona per la scala', shot: 'F02', opt: 1,
+    cf: 'La stessa foto della F01, con una persona ferma in piedi a metà salita.',
+    come: 'Chiedi a chi è con te di mettersi a metà rampa. Scatta dallo stesso punto della F01. Se sei solo, salta: premi Avanti.' },
+  { ph: 'Base della rampa', t: 'Posto alternativo in piano', shot: 'F11', fields: ['alt', 'altGps', 'altDist'],
+    d: ['Cerca vicino all\'inizio della rampa un posto IN PIANO dove il camion può fermarsi senza pericolo e dove la gente può lasciare i mastelli.', 'Vai in quel posto e premi "Usa posizione".', 'Detta com\'è il posto e quanto dista dalle case.'],
+    cf: 'Il posto in piano, con la rampa visibile dietro.',
+    come: 'Stai in piedi davanti al posto, iPhone in orizzontale.' },
+  { ph: 'Salita', t: 'Metti la prima staggia', svg: SVG_STAG,
+    d: () => ['Vai all\'inizio della salita.', 'Appoggia la staggia a terra al centro della strada, dritta nel senso della salita.', 'L\'estremità più in basso (la "coda") deve toccare il punto dove comincia la salita.', 'Metti l\'iPhone sdraiato sulla staggia, schermo al cielo, fotocamera rivolta verso la cima.', `Ogni misura vale una staggia (${fx(L_(), 1)} m). Premi Avanti.`] },
+  { ph: 'Salita', t: 'Misura salendo', act: 'loop', svg: SVG_STAG,
+    d: ['Aspetta la scritta verde "stabile ✓".', 'Premi Registra e non toccare per 3 secondi: l\'iPhone vibra quando ha finito.', 'Sposta la staggia in avanti: la coda va dove prima c\'era la testa. Rimetti l\'iPhone sopra, fotocamera sempre verso la cima.', 'Ripeti fino in cima. Se sbagli, premi "Annulla ultima".', 'Se vedi muschio, buche, griglie o gradini, premi "Foto qui" e di\' cos\'è.', 'In cima premi "Sono in cima".'],
     chk: () => S.stations.length < 3 ? 'Servono almeno 3 stazioni.' : '' },
-  { ph: 'Cima', t: 'Sommità e inversione del mezzo', shot: 'F08', fields: ['inversione', 'invDim', 'retro'],
-    d: ['Fermati all\'ultimo punto pubblico della strada.', 'Fotografa lo spazio che il mezzo avrebbe per girare, o il cancello privato che lo impedisce.', 'Se c\'è uno spazio, misuralo con la staggia: numero di staggie più il resto.'],
-    why: 'Senza inversione il mezzo scende in retromarcia sulla pendenza: è il criterio C3.' },
-  { ph: 'Cima', t: 'Dove escono i contenitori', shot: 'F10', fields: ['espos', 'distCont', 'dislCont'],
-    d: ['Fotografa il punto in cui gli utenti espongono oggi i mastelli, con la rampa visibile.', 'Stima la distanza e il dislivello dal punto in piano dove il mezzo può fermarsi in sicurezza.'] },
-  { ph: 'Cima', t: 'Foto F09 · vista verso valle', shot: 'F09',
-    d: ['Dalla sommità guarda in giù, in asse con la strada.', 'Telefono orizzontale, ad altezza occhi: è la vista di chi scende con il mezzo o con un contenitore.'] },
-  { ph: 'Cima', t: 'Metro a ruota: partenza', d: () => [`Appoggia il metro a ruota sul punto di fine salita, dove finiva l'ultima staggia (${fx(wTail(), 1)} m dalla base), e AZZERALO.`, 'Scendendo spingilo sempre lungo l\'asse della strada, fino al punto esatto in cui hai appoggiato la prima staggia.', 'Quando ti fermi per foto e verifiche lascialo fermo a terra e riprendi dallo stesso punto.'],
-    why: 'La lunghezza misurata con la ruota verifica quella ricavata dalle staggie e sostituisce le stime.' },
-  { ph: 'Discesa', t: 'Vai al punto più ripido', d: () => { const m = steepest(); if (!m) return ['Nessuna stazione registrata: torna Indietro alla misura.']; const n = Math.max(0, Math.round((wTail() - m.p) / L_())); return [`Il punto più ripido misurato è a ${fx(m.p - L_() / 2, 1)}–${fx(m.p + L_() / 2, 1)} m dalla base: ${fx(m.v)} %.`, `Dalla cima scendi di circa ${n} staggie (${fx(n * L_(), 0)} m) e rimetti la staggia lì, in asse.`, ...(S.stations.filter(x => x.slope >= 20).length ? [`Tratti oltre il 20 %: ${S.stations.filter(x => x.slope >= 20).map(x => fx(x.prog - L_() / 2, 0) + '–' + fx(x.prog + L_() / 2, 0) + ' m').join(', ')}.`] : [])]; },
-    why: 'Le verifiche di aderenza e le foto vanno fatte dove il rischio è massimo.' },
-  { ph: 'Discesa', t: 'Foto F04 · staggia nel punto critico', shot: 'F04',
-    d: ['Con la staggia appoggiata in asse nel punto più ripido, fotografala dall\'alto da circa 1,5 m, con un po\' di strada intorno.'],
-    why: 'Documenta dove e come è stata misurata la pendenza massima.' },
-  { ph: 'Discesa', t: 'Foto F03 · profilo laterale', shot: 'F03',
-    d: ['Lascia la staggia lì. Spostati di lato di 3–4 m, perpendicolare alla strada.', 'Telefono VERTICALE: aspetta che l\'indicatore in alto diventi VERDE (in bolla).', 'Inquadra la staggia e il tratto ripido, con un elemento verticale (palo, spigolo, persona).'],
-    why: 'Con la foto in bolla la pendenza si può verificare anche sull\'immagine.' },
-  { ph: 'Discesa', t: 'Fondo e aderenza', shot: 'F05', fields: ['fondo', 'stato', 'aderenza', 'contam'],
-    d: ['Fotografa il fondo da 50–80 cm, perpendicolare, con un oggetto per la scala (chiave, scarpa, metro).', 'Prova aderenza: con le scarpe da lavoro fai 4–5 passi in DISCESA nel punto critico, poi un passo deciso in frenata. Se il piede scivola o devi trattenerti: Ridotta. Se scivola chiaramente: Scarsa.', 'Segna cosa c\'è sul fondo.'],
-    why: 'Pendenza ≥ 15 % con aderenza ridotta è il criterio C2.' },
-  { ph: 'Discesa', t: 'Foto F06 · contaminanti', shot: 'F06', opt: 1,
-    d: ['Primo piano di muschio, foglie, erba, umidità o brina, se presenti.', 'Se il fondo è pulito, premi Avanti.'] },
-  { ph: 'Discesa', t: 'Larghezza minima', shot: 'F07', fields: ['largMin', 'largMax'],
-    d: ['Scendendo individua il punto più stretto della carreggiata.', 'Misura da bordo a bordo con il metro oppure con la staggia (numero di staggie più il resto).', 'Fotografa la misura.'] },
-  { ph: 'Discesa', t: 'Insidie e contesto', shot: 'F12', opt: 1, fields: ['ostacoli', 'lati', 'luce', 'ombra'],
-    d: ['Fotografa griglie, gradini, buche, cordoli, il cancello, il lampione: una foto per elemento (puoi scattarne più di una).', 'Compila i bordi laterali, la luce all\'ora del servizio e l\'esposizione (ombra o sole).'] },
-  { ph: 'Ritorno alla base', t: 'Metro a ruota: lettura', fields: ['lungRuota'],
-    d: () => ['Fermati esattamente dove avevi appoggiato la coda della prima staggia.', 'Leggi il metro a ruota e scrivi il valore qui sotto (un decimale va bene).', `Dalle staggie risultano ${fx(wTail(), 1)} m: se la differenza supera il 5 % ripeti la misura con la ruota.`],
+  { ph: 'Cima', t: 'Foto F08 · dove gira il camion', shot: 'F08', fields: ['inversione', 'invDim', 'retro'],
+    d: ['Sei in cima. Guarda se c\'è uno spazio dove il camion può girarsi senza fare retromarcia.', 'Se lo spazio c\'è, misuralo con la staggia: quante staggie nel lato lungo e quante nel lato corto.'],
+    cf: 'Lo spazio dove il camion dovrebbe girarsi. Se lo spazio non c\'è o c\'è un cancello, fotografa quello.',
+    come: 'Stai al centro della strada e guarda avanti. iPhone in orizzontale.' },
+  { ph: 'Cima', t: 'Foto F10 · dove mettono i mastelli', shot: 'F10', fields: ['espos', 'distCont', 'dislCont'],
+    d: ['Scrivi quanti metri ci sono dal punto dei mastelli al posto in piano più vicino dove il camion può fermarsi.', 'Scrivi quanti metri più in alto si trovano i mastelli (una stima va bene).'],
+    cf: 'Il posto dove le persone mettono oggi i mastelli, con la salita visibile.',
+    come: 'Mettiti a 3–4 metri, iPhone in orizzontale.' },
+  { ph: 'Cima', t: 'Foto F09 · vista verso il basso', shot: 'F09',
+    cf: 'La strada vista dalla cima verso il basso.',
+    come: 'Stai in cima, al centro, e guarda verso il basso. iPhone in orizzontale, all\'altezza degli occhi. È quello che vede chi scende con il camion o con un mastello.' },
+  { ph: 'Cima', t: 'Metro a ruota: azzera', d: () => [`Metti il metro a ruota dove finiva l'ultima staggia (${fx(wTail(), 1)} m dalla base) e AZZERALO.`, 'Mentre scendi, spingilo sempre al centro della strada, fino al punto dove avevi messo la prima staggia.', 'Quando ti fermi per le foto, lascialo fermo a terra e poi riprendi da lì.'] },
+  { ph: 'Discesa', t: 'Vai al punto più ripido', d: () => { const m = steepest(); if (!m) return ['Non ci sono misure: torna Indietro alla salita.']; const n = Math.max(0, Math.round((wTail() - m.p) / L_())); return [`Il punto più ripido è tra ${fx(m.p - L_() / 2, 1)} e ${fx(m.p + L_() / 2, 1)} m dall'inizio della salita: ${fx(m.v)} %.`, `Dalla cima scendi di circa ${n} staggie (${fx(n * L_(), 0)} m).`, 'Rimetti la staggia lì, al centro della strada, dritta nel senso della salita.']; } },
+  { ph: 'Discesa', t: 'Foto F04 · la staggia nel punto più ripido', shot: 'F04',
+    cf: 'La staggia appoggiata a terra nel punto più ripido.',
+    come: 'Stai in piedi accanto alla staggia. Tieni l\'iPhone in alto, a circa 1,5 metri, puntato verso terra. Si devono vedere la staggia e un po\' di strada intorno.' },
+  { ph: 'Discesa', t: 'Foto F03 · la salita vista di lato', shot: 'F03',
+    cf: 'La salita vista di lato, di profilo, con la staggia appoggiata sopra.',
+    come: 'Lascia la staggia lì. Spostati di lato, fuori dalla strada, a 3–4 metri, in modo da vedere la salita di profilo, come un tetto visto di lato. iPhone in VERTICALE. Aspetta che la scritta in alto diventi VERDE, poi scatta. Meglio se nella foto c\'è un palo o lo spigolo di un muro.' },
+  { ph: 'Discesa', t: 'Foto F05 · il fondo e la prova a piedi', shot: 'F05', fields: ['fondo', 'stato', 'aderenza', 'contam'],
+    d: ['Prova a piedi: con le scarpe da lavoro fai 4–5 passi in discesa nel punto più ripido, poi fermati di colpo.', 'Se il piede tiene bene scegli Buona. Se scivola un po\' o devi tenerti: Ridotta. Se scivola chiaramente: Scarsa.', 'Spunta cosa c\'è per terra.'],
+    cf: 'Il fondo stradale da vicino, con un oggetto accanto per capire le dimensioni (chiavi, scarpa o metro).',
+    come: 'Tieni l\'iPhone sopra il fondo, a circa 60 cm, puntato dritto verso terra.' },
+  { ph: 'Discesa', t: 'Foto F06 · sporco sul fondo', shot: 'F06', opt: 1,
+    cf: 'Da vicino: muschio, foglie, erba, acqua o brina. Una foto per ognuno.',
+    come: 'iPhone verso terra, a circa 50 cm. Se il fondo è pulito, salta: premi Avanti.' },
+  { ph: 'Discesa', t: 'Foto F07 · il punto più stretto', shot: 'F07', fields: ['largMin', 'largMax'],
+    d: ['Scendendo trova il punto dove la strada è più stretta.', 'Misura da un bordo all\'altro con il metro, oppure con la staggia: staggie intere più il pezzo che avanza.', 'Scrivi il valore. Scrivi anche la larghezza nel punto più largo.'],
+    cf: 'Il metro o la staggia appoggiati a terra, da un bordo all\'altro, nel punto più stretto.',
+    come: 'Stai in piedi sulla strada, 3 metri più su o più giù, iPhone in orizzontale.' },
+  { ph: 'Discesa', t: 'Foto F12 · cose pericolose', shot: 'F12', opt: 1, fields: ['ostacoli', 'lati', 'luce', 'ombra'],
+    d: ['Rispondi alle domande qui sotto: cosa c\'è ai lati, com\'è la luce la mattina presto, se la strada è in ombra.'],
+    cf: 'Ogni cosa pericolosa: griglie, gradini, buche, cordoli, il cancello, il lampione. Una foto per ogni cosa; puoi farne più di una.',
+    come: 'Da 2–3 metri, iPhone in orizzontale.' },
+  { ph: 'Ritorno alla base', t: 'Metro a ruota: leggi', fields: ['lungRuota'],
+    d: () => ['Fermati esattamente dove avevi messo la coda della prima staggia.', 'Leggi il metro a ruota e scrivi il numero qui sotto.', `Con le staggie risultano ${fx(wTail(), 1)} m: se i due numeri sono molto diversi (oltre il 5 %), rifai la misura con la ruota.`],
     chk: () => num(S.check.lungRuota) ? '' : 'Manca la lettura del metro a ruota.' },
-  { ph: 'Ritorno alla base', t: 'Mezzo di raccolta', shot: 'F13', opt: 1, fields: ['mezzo'],
-    d: ['Se il mezzo è presente, fotografalo di lato ai piedi della rampa.', 'Annota modello, massa a pieno carico, trazione e pneumatici (li chiedi all\'autista).'] },
-  { ph: 'Ritorno alla base', t: 'Colloquio con operatori e preposto', fields: ['operatori', 'traffico'],
-    d: ['Chiedi e detta le risposte: difficoltà su questa strada, slittamenti del mezzo o delle persone, quasi-incidenti.', 'Chi ha deciso di sospendere il ritiro, quando e perché.', 'Altri veicoli o pedoni che usano la strada.'] },
+  { ph: 'Ritorno alla base', t: 'Foto F13 · il camion', shot: 'F13', opt: 1, fields: ['mezzo'],
+    d: ['Chiedi all\'autista modello, peso a pieno carico, trazione e gomme, e dettalo qui sotto.'],
+    cf: 'Il camion della raccolta, se c\'è, visto di lato e per intero.',
+    come: 'Allontanati finché il camion entra tutto nella foto. iPhone in orizzontale. Se il camion non c\'è, salta.' },
+  { ph: 'Ritorno alla base', t: 'Domande a operatori e preposto', fields: ['operatori', 'traffico'],
+    d: ['Fai queste domande e detta le risposte:', 'Avete avuto difficoltà su questa strada?', 'Il camion o qualcuno è scivolato? Ci sono stati quasi incidenti?', 'Chi ha deciso di non salire più, quando e perché?', 'Passano altre auto o persone?'] },
   { ph: 'Ritorno alla base', t: 'Note finali', fields: ['note', 'lidar'],
-    d: ['Aggiungi tutto quello che non è stato chiesto.', 'Se hai usato l\'app Misura o una scansione LiDAR, annota i valori o i nomi dei file.'] },
-  { ph: 'Fine', t: 'Esito e invio', act: 'esito',
-    d: ['Ferma e salva l\'attività sul Garmin.', 'Controlla la classe e l\'elenco di cosa manca.', 'Poi premi "Vai a Esporta", prepara il pacchetto e mandamelo insieme al file del Garmin.'] }
+    d: ['Detta tutto quello che ti sembra utile e che non ti è stato chiesto.', 'Se hai usato l\'app Misura dell\'iPhone, scrivi i valori.'] },
+  { ph: 'Fine', t: 'Fine e invio', act: 'esito',
+    d: ['Ferma e salva l\'attività sul Garmin.', 'Guarda la classe della strada e l\'elenco di cosa manca.', 'Premi "Vai a Esporta", poi "Prepara pacchetto", poi di nuovo per inviarlo.', 'Mandami il pacchetto e il file del Garmin.'] }
 ];
+for (const st of STEPS) if (st.shot && st.cf) { const sh = SHOTS.find(x => x.id === st.shot); if (sh) sh.i = st.cf + ' ' + st.come; }
 const fByKey = k => { let f = META.find(x => x.k === k); if (f) return field(f, S.meta, 'meta'); f = CHECK.find(x => x.k === k); return f ? field(f, S.check, 'check') : ''; };
 function esitoHTML(A) {
   const miss = SHOTS.filter(s => s.req && !hasShot(s.id));
@@ -755,6 +780,7 @@ async function renderWiz() {
   const i = Math.min(Math.max(0, S.wiz.i | 0), STEPS.length - 1), st = STEPS[i], tok = ++wTok;
   const lines = typeof st.d === 'function' ? st.d() : (st.d || []);
   let h = `<div class="wph">${esc(st.ph)} · passo ${i + 1} di ${STEPS.length}</div><div class="bar"><i style="width:${((i + 1) / STEPS.length * 100).toFixed(0)}%"></i></div><h2 style="margin-top:12px">${esc(st.t)}</h2><ol class="wd">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ol>`;
+  if (st.svg) h += st.svg;
   if (st.why) h += `<p class="h"><b>Perché:</b> ${esc(st.why)}</p>`;
   if (st.act === 'sensors') h += G.n ? `<p class="ok">Sensori attivi ✓ · ${esc(fix ? 'GPS ±' + Math.round(fix.acc) + ' m' : 'GPS in attesa…')}</p><button id="wSensR">Aggiorna stato</button>` : `<button class="pri big" id="wSens">Attiva sensori</button>`;
   if (st.act === 'calib') h += `<div class="gauge"><div class="v" id="wv">–</div><div class="s">pendenza % · <b id="ws">–</b></div></div><div class="row" style="margin-top:10px"><button class="pri" id="wCalA">${calA ? 'Misura 1 ✓' : 'Misura 1'}</button><button class="pri" id="wCalB"${calA ? '' : ' disabled'}>Misura 2 (ruotato)</button></div><div class="bar"><i id="wbar"></i></div><p class="h">${esc(S.calib.how === 'nessuna' ? 'Taratura non ancora fatta.' : 'Taratura fatta ✓ (' + S.calib.how + ')')}</p>`;
@@ -769,7 +795,7 @@ async function renderWiz() {
       <button class="big" id="wTop" style="margin-top:8px">Sono in cima: fine salita</button>`;
   }
   if (st.act === 'esito') h += esitoHTML(analyze());
-  if (st.shot) { const sh = SHOTS.find(x => x.id === st.shot); h += `<button class="pri big" data-shot="${st.shot}" style="margin-top:6px">${hasShot(st.shot) ? 'Altra foto ' : 'Scatta '}${esc(st.shot)}</button><div class="thumbs" id="wth" style="margin-top:8px"></div>`; if (sh && !st.d) h += `<p class="h">${esc(sh.i)}</p>`; }
+  if (st.shot) h += `<div class="note"><b>Cosa fotografare:</b> ${esc(st.cf || '')}</div><div class="note"><b>Come tenere l'iPhone:</b> ${esc(st.come || '')}</div><button class="pri big" data-shot="${st.shot}" style="margin-top:6px">${hasShot(st.shot) ? 'Fai un\'altra foto ' : 'Scatta la foto '}${esc(st.shot)}</button><div class="thumbs" id="wth" style="margin-top:8px"></div>`;
   if (st.fields) h += st.fields.map(fByKey).join('');
   h += `<div class="row wnav"><button id="wPrev"${i ? '' : ' disabled'}>Indietro</button><button class="pri" id="wNext">${i === STEPS.length - 1 ? 'Vai a Esporta' : 'Avanti'}</button></div>`;
   $('#wiz').innerHTML = h;

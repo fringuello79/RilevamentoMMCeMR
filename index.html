@@ -24,8 +24,8 @@ main{padding:12px 14px calc(96px + var(--bot));max-width:720px;margin:0 auto}
 section{display:none}section.on{display:block}
 h2{font-size:20px;margin:6px 0 10px;color:var(--blu)}
 h3{font-size:15px;margin:18px 0 6px;color:var(--mut);font-weight:700}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--bot)}
-nav button{border:0;background:none;border-radius:0;min-height:56px;font-size:13px;font-weight:600;color:var(--mut);padding:4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--bot)}
+nav button{border:0;background:none;border-radius:0;min-height:56px;font-size:12px;font-weight:600;color:var(--mut);padding:4px}
 nav button.on{color:var(--az);box-shadow:inset 0 3px 0 var(--az)}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .h{font-size:13px;color:var(--mut);font-weight:400;margin:2px 0 4px}
@@ -98,6 +98,12 @@ pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radius:10px;
 .del{color:var(--bad)}
 .dl{display:block;margin-top:10px;padding:12px;border-radius:10px;background:var(--card);color:var(--az);font-weight:700;text-align:center}
 .kgc{font-weight:800}
+.wph{font-size:13px;font-weight:700;color:var(--az);text-transform:none}
+.wd{padding-left:22px;margin:8px 0;font-size:17px;line-height:1.45}.wd li{margin:6px 0}
+.wnav{position:sticky;bottom:calc(64px + var(--bot));background:var(--bg);padding:10px 0 4px;margin-top:16px}
+.wpos{font-size:18px;font-weight:700;text-align:center;margin:10px 0 4px}
+.ok{color:var(--ok);font-weight:700}
+.wlist{font-size:14px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -107,7 +113,11 @@ pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radius:10px;
 </header>
 <main>
   <!-- PESATE -->
-  <section id="t-pes" class="on">
+  <section id="t-guida" class="on">
+    <div id="wiz"></div>
+  </section>
+
+  <section id="t-pes">
     <h2>Pesate mastelli</h2>
     <div class="row">
       <select id="fr" aria-label="Frazione"><option>Organico</option><option>Vetro</option><option>Multimateriale</option><option>Carta</option><option>Indifferenziato</option><option>Altro</option></select>
@@ -200,7 +210,7 @@ pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radius:10px;
 </main>
 
 <nav>
-  <button data-t="pes" class="on">Pesate</button><button data-t="pend">Pendenza</button><button data-t="foto">Foto</button><button data-t="scheda">Scheda</button><button data-t="exp">Esporta</button>
+  <button data-t="guida" class="on">Guida</button><button data-t="pes">Pesate</button><button data-t="pend">Pendenza</button><button data-t="foto">Foto</button><button data-t="scheda">Scheda</button><button data-t="exp">Esporta</button>
 </nav>
 
 <div id="cam" role="dialog" aria-modal="true">
@@ -256,7 +266,7 @@ const del = (s, k) => tx(s, 'readwrite', o => o.delete(k));
 const clr = s => tx(s, 'readwrite', o => o.clear());
 
 const newGiro = () => 'G' + new Date().toISOString().slice(0, 19).replace(/\D/g, '');
-const ROAD = () => ({ meta: { committente: 'SEGEN S.p.A.', comune: 'Civitella Roveto (AQ)', luogo: '', rilevatore: 'Alessandro Felli – RSPP', presenti: '', inizio: new Date().toISOString(), meteo: '', temp: '', oraServ: '06:00–07:30' }, calib: { p: 0, r: 0, how: 'nessuna' }, step: 5, stations: [], check: {} });
+const ROAD = () => ({ meta: { committente: 'SEGEN S.p.A.', comune: 'Civitella Roveto (AQ)', luogo: '', rilevatore: 'Alessandro Felli – RSPP', presenti: '', inizio: new Date().toISOString(), meteo: '', temp: '', oraServ: '06:00–07:30', staggia: '2' }, calib: { p: 0, r: 0, how: 'nessuna' }, step: 5, stations: [], check: {}, wiz: { i: 0 } });
 const DEF = () => ({ v: 2, ...ROAD(), photos: [], pes: { giro: newGiro(), fr: 'Organico', tara: 1.2, zona: 'Civitella Roveto', rows: [] } });
 let S = DEF();
 let saveT, ready = null;
@@ -275,6 +285,10 @@ function onMotion(e) {
 const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const sd = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
 function live() {
+  if (hist.length > 3 && $('#t-guida').classList.contains('on') && $('#wv')) {
+    const ps = hist.map(h => h[1]), p = median(ps) - S.calib.p, s = sd(ps);
+    $('#wv').textContent = fx(Math.abs(pct(p))); $('#ws').textContent = s < 0.15 ? 'stabile ✓' : 'attendi…'; $('#ws').style.color = s < 0.15 ? 'var(--ok)' : 'var(--warn)';
+  }
   if (hist.length > 3 && $('#t-pend').classList.contains('on')) {
     const ps = hist.map(h => h[1]), rs = hist.map(h => h[2]);
     const p = median(ps) - S.calib.p, r = median(rs) - S.calib.r, s = sd(ps);
@@ -310,7 +324,7 @@ const gpsTxt = g => g ? `${g.lat.toFixed(6)}, ${g.lon.toFixed(6)} ±${Math.round
 /* ---------- navigazione ---------- */
 function tab(t) {
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('section').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
-  if (t === 'pend') renderStations(); if (t === 'scheda') { renderMeta(); renderCheck(); } if (t === 'exp') renderEsito(); if (t === 'foto') renderShots(); if (t === 'pes') renderPes();
+  if (t === 'guida') renderWiz(); if (t === 'pend') renderStations(); if (t === 'scheda') { renderMeta(); renderCheck(); } if (t === 'exp') renderEsito(); if (t === 'foto') renderShots(); if (t === 'pes') renderPes();
   scrollTo(0, 0);
 }
 $$('nav button').forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
@@ -413,11 +427,13 @@ const META = [
   { k: 'rilevatore', l: 'Rilevatore' }, { k: 'presenti', l: 'Presenti (preposto, operatori, altri)', t: 'txt' },
   { k: 'oraServ', l: 'Fascia oraria del servizio' },
   { k: 'meteo', l: 'Condizioni al momento del rilievo', t: 'sel', o: ['', 'Sereno, fondo asciutto', 'Nuvoloso, fondo asciutto', 'Fondo umido', 'Fondo bagnato / pioggia', 'Brina o ghiaccio', 'Neve'] },
-  { k: 'temp', l: 'Temperatura aria (°C)', t: 'num' }
+  { k: 'temp', l: 'Temperatura aria (°C)', t: 'num' },
+  { k: 'staggia', l: 'Lunghezza della staggia (m)', t: 'num', h: 'Misurala se non la conosci: è il passo di misura.' }
 ];
 const CHECK = [
   { s: 'Geometria' },
   { k: 'lung', l: 'Lunghezza del tratto in pendenza (m)', t: 'num', h: 'Metro a rotella, passi o app Misura. Se vuota uso l\'ultima progressiva.' },
+  { k: 'lungRuota', l: 'Lunghezza con metro a ruota, inizio → fine salita (m)', t: 'num', h: 'Se presente prevale sulla lunghezza da staggie.' },
   { k: 'largMin', l: 'Larghezza minima della carreggiata (m)', t: 'num', h: 'Metro o app Misura (LiDAR).' },
   { k: 'largMax', l: 'Larghezza massima (m)', t: 'num' },
   { k: 'inversione', l: 'Area di inversione del mezzo in sommità', t: 'sel', o: ['', 'Adeguata, su area pubblica', 'Insufficiente', 'Assente', 'Solo su area privata / oltre il cancello'] },
@@ -464,13 +480,14 @@ document.addEventListener('input', e => {
   const o = g === 'meta' ? S.meta : S.check;
   if (el.type === 'checkbox') { const a = new Set(o[k] || []); el.checked ? a.add(el.dataset.o) : a.delete(el.dataset.o); o[k] = [...a]; }
   else o[k] = el.value;
+  if (k === 'staggia') { const v = num(el.value); if (v && v > 0) { S.step = v; syncStationInputs(); } }
   save();
 });
 document.addEventListener('change', e => { if (e.target.dataset?.g && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-gps]'); if (!b) return; const g = gpsCopy(); if (!g) { toast('GPS non disponibile: attiva i sensori'); return; } S.check[b.dataset.gps] = g; save(); renderCheck(); toast('Posizione registrata'); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-gps]'); if (!b) return; const g = gpsCopy(); if (!g) { toast('GPS non disponibile: attiva i sensori'); return; } S.check[b.dataset.gps] = g; save(); if ($('#t-guida').classList.contains('on')) renderWiz(); else renderCheck(); toast('Posizione registrata'); });
 
 /* ---------- stazioni di pendenza ---------- */
-function sample(ms) { return new Promise(res => { recBuf = []; const t0 = performance.now(); const bar = $('#recbar'); const tick = () => { const f = Math.min(1, (performance.now() - t0) / ms); bar.style.width = (f * 100) + '%'; if (f < 1) requestAnimationFrame(tick); else { const b = recBuf; recBuf = null; bar.style.width = '0'; res(b); } }; tick(); }); }
+function sample(ms, barEl) { return new Promise(res => { recBuf = []; const t0 = performance.now(); const bar = barEl || $('#recbar'); const tick = () => { const f = Math.min(1, (performance.now() - t0) / ms); bar.style.width = (f * 100) + '%'; if (f < 1) requestAnimationFrame(tick); else { const b = recBuf; recBuf = null; bar.style.width = '0'; res(b); } }; tick(); }); }
 function nextProg() { const ps = S.stations.map(s => s.prog); return ps.length ? Math.max(...ps) + S.step : 0; }
 function syncStationInputs() { $('#prog').value = nextProg(); $('#step').value = S.step; }
 $('#step').addEventListener('input', e => { const v = num(e.target.value); if (v && v > 0) { S.step = v; save(); } });
@@ -511,7 +528,7 @@ function analyze() {
   for (const s of S.stations) { const c = best.get(s.prog); if (!c || s.slope > c.v) best.set(s.prog, { p: s.prog, v: s.slope }); }
   const P = [...best.values()].sort((a, b) => a.p - b.p);
   if (!P.length) return null;
-  const n = P.length, L = num(S.check.lung);
+  const n = P.length, L = num(S.check.lungRuota) || num(S.check.lung);
   for (let i = 0; i < n; i++) {
     const dp = i > 0 ? P[i].p - P[i - 1].p : (n > 1 ? P[1].p - P[0].p : S.step);
     const dn = i < n - 1 ? P[i + 1].p - P[i].p : dp;
@@ -571,13 +588,8 @@ function pesSummary() {
   return L.join('\n');
 }
 function renderEsito() {
-  const A = analyze(); const miss = SHOTS.filter(s => s.req && !S.photos.some(p => p.shot === s.id));
-  $('#esito').innerHTML = (A ? `<div class="gauge" style="text-align:left"><div class="s">Classe del tratto</div><div class="cls ${A.cls}">${A.cls}</div><ul>${A.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
-    <div class="g3"><div><b>${fx(A.max)}</b><span>% massima</span></div><div><b>${fx(A.mean)}</b><span>% media</span></div><div><b>${fx(A.r20.len, 0)}</b><span>m ≥ 20 %</span></div></div></div>` : '<div class="note w">Nessuna stazione di pendenza registrata.</div>')
-    + (A && A.n < 5 ? '<div class="note w">Meno di 5 letture: aggiungi stazioni ogni 5 m per un profilo affidabile.</div>' : '')
-    + (S.calib.how === 'nessuna' && A ? '<div class="note w">Misure senza taratura: fai l\'inversione a 180° almeno una volta.</div>' : '')
-    + (miss.length ? `<div class="note w">Foto strada mancanti: ${miss.map(s => esc(s.id + ' ' + s.t)).join(', ')}</div>` : '<div class="note">Tutte le foto richieste della strada sono state scattate.</div>')
-    + `<div class="note">Esito provvisorio con i criteri dell'allegato MMC (C1, C2, C3): va confermato nella relazione.</div><pre>${esc(roadSummary(A))}</pre>`;
+  const A = analyze();
+  $('#esito').innerHTML = esitoHTML(A) + `<div class="note">Esito provvisorio con i criteri dell'allegato MMC (C1, C2, C3): va confermato nella relazione.</div><pre>${esc(roadSummary(A))}</pre>`;
   $('#pesito').innerHTML = `<pre>${esc(pesSummary())}</pre>`;
 }
 
@@ -650,9 +662,162 @@ $('#dOk').addEventListener('click', async () => {
   const rec = { key, kind: c.kind, t: pending.meta.t, gps: pending.meta.gps, roll: pending.meta.roll, camPitch: pending.meta.camPitch, note: $('#dNote').value.trim() };
   if (c.kind === 'strada') Object.assign(rec, { shot: c.shot, title: c.label }); else { const r = S.pes.rows.find(x => x.id === c.pesId); Object.assign(rec, { pesId: c.pesId, giro: r ? r.giro : S.pes.giro, title: c.label }); }
   S.photos.push(rec); save(); pending = null; $('#dlg').classList.remove('on'); toast('Foto salvata');
-  if ($('#t-foto').classList.contains('on')) renderShots(); else renderPes();
+  if ($('#t-foto').classList.contains('on')) renderShots(); else if ($('#t-guida').classList.contains('on')) renderWiz(); else renderPes();
 });
 $('#dDel').addEventListener('click', () => { pending = null; $('#dlg').classList.remove('on'); });
+
+/* =========================================================
+   GUIDA PASSO PASSO – sopralluogo strada
+   ========================================================= */
+const L_ = () => num(S.meta.staggia) || S.step || 2;
+const wTail = () => S.stations.length ? Math.max(...S.stations.map(x => x.prog)) + L_() / 2 : 0;
+const steepest = () => { const A = analyze(); return A ? A.pm : null; };
+const hasShot = id => S.photos.some(p => p.shot === id);
+const STEPS = [
+  { ph: 'Preparazione', t: 'Come funziona',
+    d: ['Fai UNA salita con la staggia, misurando la pendenza a staggie consecutive, senza buchi.', 'Poi UNA discesa, fermandoti nel punto più ripido per foto e verifiche.', 'In ogni schermata leggi, esegui e premi Avanti. Puoi sempre tornare Indietro.', 'Ti servono: staggia o livella lunga (ideale 2 m), telefono e, se puoi, un metro e una persona che faccia da scala nelle foto.'],
+    why: 'Misurare a staggie consecutive dà il profilo completo della rampa: pendenza massima, lunghezza dei tratti oltre il 10, 15 e 20 % e lunghezza totale, senza stime.' },
+  { ph: 'Preparazione', t: 'Dati iniziali', fields: ['luogo', 'comune', 'presenti', 'meteo', 'temp', 'staggia'],
+    d: ['Compila i campi. Puoi dettare con il microfono.', 'Per le condizioni guarda il fondo: asciutto, umido, bagnato, brina.'],
+    why: 'L\'aderenza dipende dalle condizioni del momento: vanno registrate insieme alle misure.',
+    chk: () => !S.meta.luogo ? 'Manca il nome della strada.' : (!num(S.meta.staggia) ? 'Manca la lunghezza della staggia.' : '') },
+  { ph: 'Preparazione', t: 'Attiva i sensori', act: 'sensors',
+    d: ['Tocca il pulsante qui sotto e consenti movimento e posizione.', 'Aspetta che compaia "Sensori attivi" e una precisione GPS (±… m).', 'Avvia ora anche l\'attività sul Garmin (se puoi, registrazione ogni secondo): la traccia servirà a ricostruire il percorso con gli orari.'],
+    why: 'L\'accelerometro misura la pendenza; il GPS georeferenzia misure e foto.',
+    chk: () => G.n ? '' : 'Sensori non attivi.' },
+  { ph: 'Preparazione', t: 'Taratura del telefono', act: 'calib',
+    d: ['Appoggia la staggia a terra in un punto qualsiasi (va bene anche in pendenza) e il telefono sopra, schermo in alto, lato lungo lungo la staggia.', 'Premi Misura 1 e non toccare per 3 secondi.', 'Ruota SOLO il telefono di 180° (la parte alta va dove c\'era il fondo), stessa posizione sulla staggia, e premi Misura 2.'],
+    why: 'La media delle due letture opposte annulla l\'errore proprio del sensore (metodo dell\'inversione).',
+    chk: () => S.calib.how === 'nessuna' ? 'Taratura non eseguita.' : '' },
+  { ph: 'Base della rampa', t: 'Foto F01 · imbocco', shot: 'F01',
+    d: ['Mettiti sulla strada principale, davanti all\'inizio della salita, in asse.', 'Telefono orizzontale, ad altezza occhi.', 'Inquadra tutta la rampa e un riferimento fisso (civico, palo, cancello).'] },
+  { ph: 'Base della rampa', t: 'Foto F02 · persona per scala', shot: 'F02', opt: 1,
+    d: ['Se c\'è qualcuno con te, chiedigli di fermarsi in piedi a metà rampa.', 'Scatta dallo stesso punto della F01.', 'Se sei solo, premi Avanti.'],
+    why: 'Una persona di altezza nota rende leggibile la scala della salita.' },
+  { ph: 'Base della rampa', t: 'Punto di conferimento alternativo', shot: 'F11', fields: ['alt', 'altGps', 'altDist'],
+    d: ['Cerca vicino alla base un\'area in piano, fuori dalla carreggiata, dove il mezzo può fermarsi in sicurezza e gli utenti possono portare i contenitori.', 'Mettiti lì, premi "Usa posizione" e scatta la foto con la rampa sullo sfondo.', 'Descrivi l\'area e stima la distanza dalle abitazioni.'],
+    why: 'La misura di tutela va accompagnata da un\'alternativa concreta per gli utenti.' },
+  { ph: 'Salita', t: 'Prima stazione', d: () => [`Metti la CODA della staggia esattamente dove inizia la salita, in asse con la strada.`, `Ogni misura copre una staggia (${fx(L_(), 1)} m).`, 'Telefono sulla staggia, schermo in alto, lato lungo lungo la staggia, parte alta verso monte.', 'Nella prossima schermata: aspetta "stabile ✓", premi Registra e poi sposta la staggia in avanti, mettendo la coda dove prima c\'era la testa.'],
+    why: 'Le staggie consecutive coprono il 100 % della rampa: nessun tratto ripido sfugge e la lunghezza si calcola da sola.' },
+  { ph: 'Salita', t: 'Misura della salita', act: 'loop',
+    d: ['Staggia in asse, telefono sopra, aspetta "stabile ✓", premi Registra (3 s fermo).', 'Sposta la staggia: coda dove c\'era la testa. Ripeti fino in cima.', 'Se vedi muschio, buche, griglie o gradini premi "Foto qui" e detta una nota.'],
+    chk: () => S.stations.length < 3 ? 'Servono almeno 3 stazioni.' : '' },
+  { ph: 'Cima', t: 'Sommità e inversione del mezzo', shot: 'F08', fields: ['inversione', 'invDim', 'retro'],
+    d: ['Fermati all\'ultimo punto pubblico della strada.', 'Fotografa lo spazio che il mezzo avrebbe per girare, o il cancello privato che lo impedisce.', 'Se c\'è uno spazio, misuralo con la staggia: numero di staggie più il resto.'],
+    why: 'Senza inversione il mezzo scende in retromarcia sulla pendenza: è il criterio C3.' },
+  { ph: 'Cima', t: 'Dove escono i contenitori', shot: 'F10', fields: ['espos', 'distCont', 'dislCont'],
+    d: ['Fotografa il punto in cui gli utenti espongono oggi i mastelli, con la rampa visibile.', 'Stima la distanza e il dislivello dal punto in piano dove il mezzo può fermarsi in sicurezza.'] },
+  { ph: 'Cima', t: 'Foto F09 · vista verso valle', shot: 'F09',
+    d: ['Dalla sommità guarda in giù, in asse con la strada.', 'Telefono orizzontale, ad altezza occhi: è la vista di chi scende con il mezzo o con un contenitore.'] },
+  { ph: 'Cima', t: 'Metro a ruota: partenza', d: () => [`Appoggia il metro a ruota sul punto di fine salita, dove finiva l'ultima staggia (${fx(wTail(), 1)} m dalla base), e AZZERALO.`, 'Scendendo spingilo sempre lungo l\'asse della strada, fino al punto esatto in cui hai appoggiato la prima staggia.', 'Quando ti fermi per foto e verifiche lascialo fermo a terra e riprendi dallo stesso punto.'],
+    why: 'La lunghezza misurata con la ruota verifica quella ricavata dalle staggie e sostituisce le stime.' },
+  { ph: 'Discesa', t: 'Vai al punto più ripido', d: () => { const m = steepest(); if (!m) return ['Nessuna stazione registrata: torna Indietro alla misura.']; const n = Math.max(0, Math.round((wTail() - m.p) / L_())); return [`Il punto più ripido misurato è a ${fx(m.p - L_() / 2, 1)}–${fx(m.p + L_() / 2, 1)} m dalla base: ${fx(m.v)} %.`, `Dalla cima scendi di circa ${n} staggie (${fx(n * L_(), 0)} m) e rimetti la staggia lì, in asse.`, ...(S.stations.filter(x => x.slope >= 20).length ? [`Tratti oltre il 20 %: ${S.stations.filter(x => x.slope >= 20).map(x => fx(x.prog - L_() / 2, 0) + '–' + fx(x.prog + L_() / 2, 0) + ' m').join(', ')}.`] : [])]; },
+    why: 'Le verifiche di aderenza e le foto vanno fatte dove il rischio è massimo.' },
+  { ph: 'Discesa', t: 'Foto F04 · staggia nel punto critico', shot: 'F04',
+    d: ['Con la staggia appoggiata in asse nel punto più ripido, fotografala dall\'alto da circa 1,5 m, con un po\' di strada intorno.'],
+    why: 'Documenta dove e come è stata misurata la pendenza massima.' },
+  { ph: 'Discesa', t: 'Foto F03 · profilo laterale', shot: 'F03',
+    d: ['Lascia la staggia lì. Spostati di lato di 3–4 m, perpendicolare alla strada.', 'Telefono VERTICALE: aspetta che l\'indicatore in alto diventi VERDE (in bolla).', 'Inquadra la staggia e il tratto ripido, con un elemento verticale (palo, spigolo, persona).'],
+    why: 'Con la foto in bolla la pendenza si può verificare anche sull\'immagine.' },
+  { ph: 'Discesa', t: 'Fondo e aderenza', shot: 'F05', fields: ['fondo', 'stato', 'aderenza', 'contam'],
+    d: ['Fotografa il fondo da 50–80 cm, perpendicolare, con un oggetto per la scala (chiave, scarpa, metro).', 'Prova aderenza: con le scarpe da lavoro fai 4–5 passi in DISCESA nel punto critico, poi un passo deciso in frenata. Se il piede scivola o devi trattenerti: Ridotta. Se scivola chiaramente: Scarsa.', 'Segna cosa c\'è sul fondo.'],
+    why: 'Pendenza ≥ 15 % con aderenza ridotta è il criterio C2.' },
+  { ph: 'Discesa', t: 'Foto F06 · contaminanti', shot: 'F06', opt: 1,
+    d: ['Primo piano di muschio, foglie, erba, umidità o brina, se presenti.', 'Se il fondo è pulito, premi Avanti.'] },
+  { ph: 'Discesa', t: 'Larghezza minima', shot: 'F07', fields: ['largMin', 'largMax'],
+    d: ['Scendendo individua il punto più stretto della carreggiata.', 'Misura da bordo a bordo con il metro oppure con la staggia (numero di staggie più il resto).', 'Fotografa la misura.'] },
+  { ph: 'Discesa', t: 'Insidie e contesto', shot: 'F12', opt: 1, fields: ['ostacoli', 'lati', 'luce', 'ombra'],
+    d: ['Fotografa griglie, gradini, buche, cordoli, il cancello, il lampione: una foto per elemento (puoi scattarne più di una).', 'Compila i bordi laterali, la luce all\'ora del servizio e l\'esposizione (ombra o sole).'] },
+  { ph: 'Ritorno alla base', t: 'Metro a ruota: lettura', fields: ['lungRuota'],
+    d: () => ['Fermati esattamente dove avevi appoggiato la coda della prima staggia.', 'Leggi il metro a ruota e scrivi il valore qui sotto (un decimale va bene).', `Dalle staggie risultano ${fx(wTail(), 1)} m: se la differenza supera il 5 % ripeti la misura con la ruota.`],
+    chk: () => num(S.check.lungRuota) ? '' : 'Manca la lettura del metro a ruota.' },
+  { ph: 'Ritorno alla base', t: 'Mezzo di raccolta', shot: 'F13', opt: 1, fields: ['mezzo'],
+    d: ['Se il mezzo è presente, fotografalo di lato ai piedi della rampa.', 'Annota modello, massa a pieno carico, trazione e pneumatici (li chiedi all\'autista).'] },
+  { ph: 'Ritorno alla base', t: 'Colloquio con operatori e preposto', fields: ['operatori', 'traffico'],
+    d: ['Chiedi e detta le risposte: difficoltà su questa strada, slittamenti del mezzo o delle persone, quasi-incidenti.', 'Chi ha deciso di sospendere il ritiro, quando e perché.', 'Altri veicoli o pedoni che usano la strada.'] },
+  { ph: 'Ritorno alla base', t: 'Note finali', fields: ['note', 'lidar'],
+    d: ['Aggiungi tutto quello che non è stato chiesto.', 'Se hai usato l\'app Misura o una scansione LiDAR, annota i valori o i nomi dei file.'] },
+  { ph: 'Fine', t: 'Esito e invio', act: 'esito',
+    d: ['Ferma e salva l\'attività sul Garmin.', 'Controlla la classe e l\'elenco di cosa manca.', 'Poi premi "Vai a Esporta", prepara il pacchetto e mandamelo insieme al file del Garmin.'] }
+];
+const fByKey = k => { let f = META.find(x => x.k === k); if (f) return field(f, S.meta, 'meta'); f = CHECK.find(x => x.k === k); return f ? field(f, S.check, 'check') : ''; };
+function esitoHTML(A) {
+  const miss = SHOTS.filter(s => s.req && !hasShot(s.id));
+  return (A ? `<div class="gauge" style="text-align:left"><div class="s">Classe del tratto</div><div class="cls ${A.cls}">${A.cls}</div><ul>${A.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+    <div class="g3"><div><b>${fx(A.max)}</b><span>% massima</span></div><div><b>${fx(A.mean)}</b><span>% media</span></div><div><b>${fx(A.r20.len, 0)}</b><span>m ≥ 20 %</span></div></div></div>` : '<div class="note w">Nessuna stazione di pendenza registrata.</div>')
+    + (A && A.n < 5 ? '<div class="note w">Meno di 5 letture: aggiungi stazioni per un profilo affidabile.</div>' : '')
+    + (S.calib.how === 'nessuna' && A ? '<div class="note w">Misure senza taratura: fai l\'inversione a 180° almeno una volta.</div>' : '')
+    + (miss.length ? `<div class="note w">Foto strada mancanti: ${miss.map(s => esc(s.id + ' ' + s.t)).join(', ')}</div>` : '<div class="note">Tutte le foto richieste della strada sono state scattate.</div>');
+}
+let wTok = 0;
+async function renderWiz() {
+  if (!S.wiz) S.wiz = { i: 0 };
+  const i = Math.min(Math.max(0, S.wiz.i | 0), STEPS.length - 1), st = STEPS[i], tok = ++wTok;
+  const lines = typeof st.d === 'function' ? st.d() : (st.d || []);
+  let h = `<div class="wph">${esc(st.ph)} · passo ${i + 1} di ${STEPS.length}</div><div class="bar"><i style="width:${((i + 1) / STEPS.length * 100).toFixed(0)}%"></i></div><h2 style="margin-top:12px">${esc(st.t)}</h2><ol class="wd">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ol>`;
+  if (st.why) h += `<p class="h"><b>Perché:</b> ${esc(st.why)}</p>`;
+  if (st.act === 'sensors') h += G.n ? `<p class="ok">Sensori attivi ✓ · ${esc(fix ? 'GPS ±' + Math.round(fix.acc) + ' m' : 'GPS in attesa…')}</p><button id="wSensR">Aggiorna stato</button>` : `<button class="pri big" id="wSens">Attiva sensori</button>`;
+  if (st.act === 'calib') h += `<div class="gauge"><div class="v" id="wv">–</div><div class="s">pendenza % · <b id="ws">–</b></div></div><div class="row" style="margin-top:10px"><button class="pri" id="wCalA">${calA ? 'Misura 1 ✓' : 'Misura 1'}</button><button class="pri" id="wCalB"${calA ? '' : ' disabled'}>Misura 2 (ruotato)</button></div><div class="bar"><i id="wbar"></i></div><p class="h">${esc(S.calib.how === 'nessuna' ? 'Taratura non ancora fatta.' : 'Taratura fatta ✓ (' + S.calib.how + ')')}</p>`;
+  if (st.act === 'loop') {
+    const T = wTail(), last = S.stations.slice().sort((a, b) => b.prog - a.prog).slice(0, 4);
+    h += `<div class="gauge"><div class="v" id="wv">–</div><div class="s">pendenza % · <b id="ws">–</b></div></div>
+      <p class="wpos">Stazione ${S.stations.length + 1}: staggia da ${fx(T, 1)} a ${fx(T + L_(), 1)} m</p>
+      <button class="pri big" id="wRec">Registra</button><div class="bar"><i id="wbar"></i></div>
+      <div class="row" style="margin-top:8px"><button id="wUndo"${S.stations.length ? '' : ' disabled'}>Annulla ultima</button><button id="wFoto">Foto qui</button></div>
+      <p class="wlist">${last.length ? 'Ultime: ' + last.map(x => `${fx(x.prog - L_() / 2, 0)}–${fx(x.prog + L_() / 2, 0)} m: <b>${fx(x.slope)} %</b>`).join(' · ') : 'Nessuna stazione ancora.'}</p>
+      <div class="fig" style="height:150px"><svg id="wprof"></svg></div>
+      <button class="big" id="wTop" style="margin-top:8px">Sono in cima: fine salita</button>`;
+  }
+  if (st.act === 'esito') h += esitoHTML(analyze());
+  if (st.shot) { const sh = SHOTS.find(x => x.id === st.shot); h += `<button class="pri big" data-shot="${st.shot}" style="margin-top:6px">${hasShot(st.shot) ? 'Altra foto ' : 'Scatta '}${esc(st.shot)}</button><div class="thumbs" id="wth" style="margin-top:8px"></div>`; if (sh && !st.d) h += `<p class="h">${esc(sh.i)}</p>`; }
+  if (st.fields) h += st.fields.map(fByKey).join('');
+  h += `<div class="row wnav"><button id="wPrev"${i ? '' : ' disabled'}>Indietro</button><button class="pri" id="wNext">${i === STEPS.length - 1 ? 'Vai a Esporta' : 'Avanti'}</button></div>`;
+  $('#wiz').innerHTML = h;
+  if (st.act === 'loop') drawMini();
+  if (st.shot) { let t = ''; for (const p of S.photos.filter(p => p.shot === st.shot)) { const u = await thumbUrl(p.key); if (tok !== wTok) return; if (u) t += `<figure><img src="${u}" alt="${esc(p.shot)}"><figcaption><span>${esc(hhmm(p.t))}</span><button data-pdel="${esc(p.key)}">✕</button></figcaption></figure>`; } const box = $('#wth'); if (box) box.innerHTML = t; }
+}
+function drawMini() {
+  const svg = $('#wprof'); if (!svg) return; const A = analyze(); const W = svg.clientWidth || 340, H = svg.clientHeight || 150;
+  if (!A) { svg.innerHTML = ''; return; }
+  const X1 = Math.max(...A.P.map(q => q.b), 10), Y1 = Math.max(25, Math.ceil(A.max / 5) * 5 + 5), x = v => 30 + v / X1 * (W - 36), y = v => H - 16 - v / Y1 * (H - 24);
+  const col = v => v >= 20 ? '#b3261e' : v >= 15 ? '#d9822b' : v >= 10 ? '#e0b000' : '#2E75B6';
+  let g = [10, 15, 20].map(t => `<line x1="30" x2="${W - 6}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 3"/><text x="26" y="${y(t) + 4}" font-size="10" text-anchor="end" fill="currentColor" opacity=".7">${t}%</text>`).join('');
+  g += A.P.map(q => `<rect x="${x(q.a) + 1}" y="${y(q.v)}" width="${Math.max(1, x(q.b) - x(q.a) - 2)}" height="${y(0) - y(q.v)}" rx="2" fill="${col(q.v)}"/>`).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g;
+}
+function wGo(d) { S.wiz.i = Math.min(Math.max(0, (S.wiz.i | 0) + d), STEPS.length - 1); save(); renderWiz(); scrollTo(0, 0); }
+async function wMeasure() { if (needSensors()) return null; const b = await sample(3000, $('#wbar')); if (!b || b.length < 10) { toast('Pochi dati dal sensore, riprova'); return null; } return { p: median(b.map(x => x[0])), r: median(b.map(x => x[1])), s: sd(b.map(x => x[0])), n: b.length }; }
+$('#wiz').addEventListener('click', async e => {
+  const id = e.target.closest('button')?.id; if (!id) return;
+  const st = STEPS[S.wiz.i | 0];
+  if (id === 'wPrev') return wGo(-1);
+  if (id === 'wNext') {
+    if (S.wiz.i === STEPS.length - 1) { tab('exp'); return; }
+    let miss = st.chk ? st.chk() : '';
+    if (!miss && st.shot && !st.opt && !hasShot(st.shot)) miss = `Manca la foto ${st.shot}.`;
+    if (miss && !confirm(miss + '\nProseguire comunque?')) return;
+    if (st.act === 'loop' && !num(S.check.lung) && S.stations.length) { S.check.lung = fx(wTail(), 1); }
+    return wGo(1);
+  }
+  if (id === 'wSens') { await startSensors(); setTimeout(renderWiz, 1500); return; }
+  if (id === 'wSensR') return renderWiz();
+  if (id === 'wCalA') { const b = e.target; b.disabled = true; b.textContent = 'Fermo…'; const m = await wMeasure(); b.disabled = false; if (m) { calA = m; toast('Ora ruota il telefono di 180° e premi Misura 2'); } renderWiz(); return; }
+  if (id === 'wCalB') { if (!calA) return; const b = e.target; b.disabled = true; b.textContent = 'Fermo…'; const m = await wMeasure(); if (m) { S.calib = { p: (calA.p + m.p) / 2, r: (calA.r + m.r) / 2, how: 'inversione 180°', t: Date.now(), check: Math.abs(calA.p - m.p) / 2 }; calA = null; save(); calInfo(); toast(`Taratura fatta ✓ (punto al ${fx(Math.abs(pct(S.calib.check)))} %)`); buzz(); } renderWiz(); return; }
+  if (id === 'wRec') {
+    const b = e.target; b.disabled = true; b.textContent = 'Fermo 3 secondi…';
+    const m = await wMeasure();
+    if (m) {
+      const p = m.p - S.calib.p, r = m.r - S.calib.r, prog = wTail() + L_() / 2;
+      S.stations.push({ id: Date.now(), prog, pos: 'Asse', deg: Math.abs(p), slope: Math.abs(pct(p)), cross: Math.abs(pct(r)), sd: m.s, n: m.n, t: Date.now(), gps: gpsCopy(), note: '', calib: S.calib.how, wiz: 1 });
+      save(); syncStationInputs(); buzz();
+      toast(`${fx(Math.abs(pct(p)))} % registrato` + (m.s > 0.4 ? ' · lettura instabile: annulla e ripeti' : '') + '. Sposta la staggia avanti.');
+    }
+    renderWiz(); return;
+  }
+  if (id === 'wUndo') { if (!S.stations.length || !confirm('Annullare l\'ultima stazione?')) return; const mx = Math.max(...S.stations.map(x => x.prog)); S.stations = S.stations.filter(x => x.prog !== mx); save(); syncStationInputs(); renderWiz(); return; }
+  if (id === 'wFoto') { const T = wTail(); openCam({ kind: 'strada', shot: 'FX', title: `Foto in salita a ${fx(T, 0)} m`, instr: 'Inquadra l\'elemento critico; dopo lo scatto detta cosa è.', label: `FX salita a ${fx(T, 0)} m` }); return; }
+  if (id === 'wTop') { if (S.stations.length < 3 && !confirm('Hai meno di 3 stazioni. Chiudere comunque la salita?')) return; if (!num(S.check.lung) && S.stations.length) S.check.lung = fx(wTail(), 1); save(); toast(`Salita chiusa: ${fx(wTail(), 1)} m misurati`); return wGo(1); }
+});
 
 /* ---------- esportazione ---------- */
 const csvq = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
@@ -717,13 +882,14 @@ $('#resetAll').addEventListener('click', async () => {
 
 /* ---------- avvio ---------- */
 (async () => {
-  renderPes(); syncStationInputs(); calInfo(); requestAnimationFrame(live);
+  renderPes(); syncStationInputs(); calInfo(); renderWiz(); requestAnimationFrame(live);
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
   try {
     const s = await Promise.race([get('kv', 'state'), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))]);
     if (s && s.v === 1) { S = Object.assign(DEF(), s, { v: 2 }); S.photos = (s.photos || []).map(p => ({ kind: 'strada', ...p })); save(); }
     else if (s && s.v === 2) S = Object.assign(DEF(), s);
-    renderPes(); syncStationInputs(); calInfo();
+    if (!S.wiz) S.wiz = { i: 0 };
+    renderPes(); syncStationInputs(); calInfo(); renderWiz();
   } catch (e) { toast('Archivio locale non disponibile: esporta spesso il pacchetto'); }
   if (!window.isSecureContext) toast('Apri la pagina da un indirizzo https: senza, sensori e GPS non funzionano');
 })();

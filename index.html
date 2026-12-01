@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rilievi SEGEN">
+<meta name="theme-color" content="#1F3864">
+<title>Rilievi SEGEN</title>
+<style>
+:root{--bg:#fff;--ink:#101418;--mut:#5b6570;--line:#d5dbe1;--card:#f2f4f7;--blu:#1F3864;--az:#2E75B6;--ok:#1d7a46;--warn:#a85d00;--bad:#b3261e;--top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1317;--ink:#eef1f4;--mut:#9aa5b1;--line:#2c343c;--card:#182028;--blu:#9dbcff;--az:#6aa8e8;--ok:#5fd38f;--warn:#ffb74d;--bad:#ff8a80}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--blu);color:#fff;padding:calc(var(--top) + 8px) 14px 8px}
+@media(prefers-color-scheme:dark){header{background:#16233f}}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0}
+#start{min-height:36px;padding:4px 12px;font-size:14px;background:#fff;color:#1F3864;border:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.15)}
+.chip.on{background:#2e7d32}.chip.err{background:#b3261e}
+main{padding:12px 14px calc(96px + var(--bot));max-width:720px;margin:0 auto}
+section{display:none}section.on{display:block}
+h2{font-size:20px;margin:6px 0 10px;color:var(--blu)}
+h3{font-size:15px;margin:18px 0 6px;color:var(--mut);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--bot)}
+nav button{border:0;background:none;border-radius:0;min-height:56px;font-size:13px;font-weight:600;color:var(--mut);padding:4px}
+nav button.on{color:var(--az);box-shadow:inset 0 3px 0 var(--az)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.h{font-size:13px;color:var(--mut);font-weight:400;margin:2px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+textarea{min-height:76px;resize:vertical}textarea.big{min-height:130px}
+button{font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 14px;cursor:pointer}
+button.pri{background:var(--az);color:#fff;border:0}
+button.big{width:100%;min-height:64px;font-size:20px}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--az);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.ta{position:relative}.ta textarea{padding-right:54px}
+.mic{position:absolute;right:6px;top:6px;min-height:40px;width:42px;padding:0;font-size:18px;border-radius:10px}
+.mic.on{background:var(--bad);color:#fff}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chk label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.chk input{width:20px;min-height:0;height:20px}
+.seg{display:flex;gap:8px;margin-top:8px}.seg button{flex:1;min-height:46px;font-size:15px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#kg{font-size:44px;font-weight:800;text-align:center;min-height:80px;margin-top:6px}
+#save{width:100%;min-height:72px;margin-top:10px;background:var(--ok);color:#fff;border:0;font-size:24px}
+#pfoto{margin-top:8px;background:var(--az);color:#fff;border:0}
+#pn{font-size:15px;color:var(--mut);margin:12px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 6px}
+.stats div{background:var(--card);border-radius:10px;padding:6px;text-align:center}
+.stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stats span{font-size:11px;color:var(--mut)}
+.gauge{background:var(--card);border-radius:16px;padding:14px;text-align:center}
+.gauge .v{font-size:clamp(56px,18vw,88px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.gauge .s{color:var(--mut);font-size:15px;margin-top:4px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.g3 div{background:var(--bg);border-radius:10px;padding:6px}.g3 b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.g3 span{font-size:12px;color:var(--mut)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--az)}
+.note{background:var(--card);border-left:4px solid var(--az);padding:10px 12px;border-radius:8px;font-size:14px;margin:10px 0}
+.note.w{border-color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td button{min-height:36px;padding:2px 10px;font-size:14px}
+.scroll{overflow-x:auto}
+.shot{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.shot .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.shot b{font-size:15px}.shot p{margin:4px 0 8px;font-size:14px;color:var(--mut)}
+.done{color:var(--ok);font-weight:700;font-size:13px;white-space:nowrap}.todo{color:var(--warn);font-weight:700;font-size:13px;white-space:nowrap}
+.thumbs{display:flex;gap:6px;overflow-x:auto;flex-wrap:wrap}
+.thumbs figure{margin:0;flex:none;width:96px}.thumbs img{width:96px;height:72px;object-fit:cover;border-radius:8px;display:block}
+.thumbs figcaption{font-size:11px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:2px}
+.thumbs figcaption button{min-height:24px;padding:0 6px;font-size:11px;border-radius:6px}
+#cam{position:fixed;inset:0;z-index:20;background:#000;display:none;color:#fff}
+#cam.on{display:block}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33.2%,rgba(255,255,255,.35) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,transparent 66.8%),linear-gradient(to bottom,transparent 33.2%,rgba(255,255,255,.35) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,transparent 66.8%)}
+#hz{position:absolute;left:10%;right:10%;top:50%;height:2px;background:#ffd400;transform-origin:center}
+#ref{position:absolute;left:35%;right:35%;top:50%;height:1px;background:rgba(255,255,255,.6)}
+#camTop{position:absolute;left:0;right:0;top:0;padding:calc(var(--top) + 10px) 14px 12px;background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,0))}
+#camTop b{font-size:17px}#camTop p{margin:4px 0 0;font-size:14px}
+#lvl{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:99px;font-weight:700;font-size:14px;background:#b3261e}
+#lvl.ok{background:#2e7d32}
+#camBot{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(var(--bot) + 14px);display:flex;gap:10px;align-items:center;justify-content:space-between;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.75))}
+#shoot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);padding:0}
+#camBot button.s{background:rgba(0,0,0,.4);color:#fff;border-color:rgba(255,255,255,.4);min-height:44px;font-size:15px}
+.dlg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.dlg.on{display:flex}
+.dlg>div{background:var(--bg);width:100%;max-width:720px;border-radius:16px 16px 0 0;padding:16px 14px calc(var(--bot) + 16px);max-height:90vh;overflow:auto}
+#dImg{width:100%;border-radius:10px;max-height:40vh;object-fit:contain;background:#000}
+#toast{position:fixed;left:50%;bottom:calc(var(--bot) + 70px);transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:40;display:none;max-width:90vw;text-align:center}
+.cls{font-size:44px;font-weight:800;line-height:1}
+.cls.A{color:var(--ok)}.cls.B{color:var(--warn)}.cls.C{color:var(--bad)}
+.fig{position:relative;height:220px;margin-top:8px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+pre{white-space:pre-wrap;background:var(--card);padding:10px;border-radius:10px;font-size:13px}
+.del{color:var(--bad)}
+.dl{display:block;margin-top:10px;padding:12px;border-radius:10px;background:var(--card);color:var(--az);font-weight:700;text-align:center}
+.kgc{font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><h1>Rilievi SEGEN</h1><button id="start">Attiva sensori</button></div>
+  <div class="chips"><span class="chip" id="cS">Sensori spenti</span><span class="chip" id="cG">GPS spento</span><span class="chip" id="cW">Schermo</span><span class="chip" id="cSave">Salvato</span></div>
+</header>
+<main>
+  <!-- PESATE -->
+  <section id="t-pes" class="on">
+    <h2>Pesate mastelli</h2>
+    <div class="row">
+      <select id="fr" aria-label="Frazione"><option>Organico</option><option>Vetro</option><option>Multimateriale</option><option>Carta</option><option>Indifferenziato</option><option>Altro</option></select>
+      <button id="nuovo" style="flex:0 0 auto">Nuovo giro</button>
+    </div>
+    <div class="row">
+      <div><label for="tara">Tara mastello (kg)</label><input id="tara" inputmode="decimal"></div>
+      <div><label for="comP">Comune / zona</label><input id="comP"></div>
+    </div>
+    <div id="pn">Pesata n. 1</div>
+    <input id="kg" inputmode="decimal" placeholder="kg" aria-label="Peso lordo in kg" autocomplete="off">
+    <div class="seg" id="ct"><button data-v="Mastello" class="on">Mastello</button><button data-v="Sacchetto">Sacchetto</button><button data-v="Altro">Altro</button></div>
+    <div class="seg" id="op"><button data-v="1" class="on">Da solo</button><button data-v="2">In due</button></div>
+    <button id="save">SALVA</button>
+    <button id="pfoto" class="big" hidden></button>
+    <p class="h" id="pgps"></p>
+    <div class="stats" id="pstats"></div>
+    <div class="scroll"><table id="ptab"></table></div>
+  </section>
+
+  <!-- PENDENZA -->
+  <section id="t-pend">
+    <h2>Pendenza strada</h2>
+    <div class="note">Telefono sulla staggia (o sul fondo), schermo in alto, <b>lato lungo lungo l'asse della strada</b>. Aspetta la stabilità verde, poi registra.</div>
+    <div class="gauge">
+      <div class="v" id="gv">–</div>
+      <div class="s">pendenza longitudinale %</div>
+      <div class="g3">
+        <div><b id="gd">–</b><span>gradi</span></div>
+        <div><b id="gt">–</b><span>trasversale %</span></div>
+        <div><b id="gs">–</b><span>stabilità °</span></div>
+      </div>
+    </div>
+    <h3>Stazione</h3>
+    <div class="row">
+      <div><label for="prog">Progressiva (m)</label><input id="prog" type="number" inputmode="decimal" step="0.5"></div>
+      <div><label for="step">Passo (m)</label><input id="step" type="number" inputmode="decimal" step="1"></div>
+    </div>
+    <label for="pos">Posizione sulla sezione</label>
+    <select id="pos"><option>Asse</option><option>Carreggiata ruote sx</option><option>Carreggiata ruote dx</option><option>Bordo/percorso pedonale</option></select>
+    <label for="snote">Nota stazione</label>
+    <div class="ta"><textarea id="snote" placeholder="es. inizio rigatura consumata, muschio"></textarea><button class="mic" data-for="snote" aria-label="Detta">🎙</button></div>
+    <button class="pri big" id="rec" style="margin-top:12px">Registra stazione (3 s)</button>
+    <div class="bar"><i id="recbar"></i></div>
+    <h3>Taratura (consigliata all'inizio)</h3>
+    <p class="h">Inversione: misura in un punto, ruota il telefono di 180° sullo stesso appoggio, misura di nuovo. Annulla l'errore del sensore e della staggia.</p>
+    <div class="row"><button id="calA">Misura 1</button><button id="calB" disabled>Misura 2 (ruotato)</button></div>
+    <div class="row" style="margin-top:8px"><button id="calZ">Azzera su piano</button><button id="calX">Togli taratura</button></div>
+    <p class="h" id="calInfo"></p>
+    <h3>Stazioni registrate</h3>
+    <div class="scroll"><table id="stab"></table></div>
+    <div class="fig"><svg id="prof" aria-label="Profilo delle pendenze"></svg></div>
+  </section>
+
+  <!-- FOTO -->
+  <section id="t-foto">
+    <h2>Foto</h2>
+    <p class="h">Ogni foto registra ora, posizione GPS e bolla, scritte in una fascia sotto l'immagine. Dopo lo scatto puoi dettare una nota.</p>
+    <h3>Strada – foto guidate</h3>
+    <div id="shots"></div>
+    <h3>Pesate – foto del giro corrente</h3>
+    <div class="thumbs" id="pthumbs"></div>
+    <input type="file" id="fileCap" accept="image/*" capture="environment" hidden>
+  </section>
+
+  <!-- SCHEDA STRADA -->
+  <section id="t-scheda">
+    <h2>Scheda strada</h2>
+    <div id="meta"></div>
+    <div id="check"></div>
+  </section>
+
+  <!-- ESPORTA -->
+  <section id="t-exp">
+    <h2>Esito ed esportazione</h2>
+    <h3>Strada</h3>
+    <div id="esito"></div>
+    <h3>Pesate</h3>
+    <div id="pesito"></div>
+    <h3>Esporta</h3>
+    <button class="pri big" id="expZip">Prepara pacchetto completo</button>
+    <p class="h">Primo tocco: prepara. Secondo tocco: invia (Mail, WhatsApp, File…). ZIP con tutte le foto (JPG), le pesate di ogni giro (CSV con GPS), le stazioni di pendenza (CSV), i riepiloghi (TXT) e i dati completi (JSON): inviamelo così com'è.</p>
+    <div class="row" style="margin-top:8px"><button id="expPes">CSV pesate</button><button id="expCsv">CSV pendenze</button></div>
+    <div class="row" style="margin-top:8px"><button id="expTxt">Copia riepilogo</button></div>
+    <div id="dlbox"></div>
+    <h3>Pulizia</h3>
+    <div class="row"><button id="resetS">Nuova scheda strada</button><button id="resetAll" class="del">Cancella tutto</button></div>
+    <p class="h">"Nuova scheda strada" azzera pendenze, scheda e foto della strada e lascia le pesate. Esporta sempre prima.</p>
+  </section>
+</main>
+
+<nav>
+  <button data-t="pes" class="on">Pesate</button><button data-t="pend">Pendenza</button><button data-t="foto">Foto</button><button data-t="scheda">Scheda</button><button data-t="exp">Esporta</button>
+</nav>
+
+<div id="cam" role="dialog" aria-modal="true">
+  <video id="vid" playsinline muted autoplay></video>
+  <div id="grid"></div><div id="ref"></div><div id="hz"></div>
+  <div id="camTop"><b id="camT"></b><p id="camI"></p><span id="lvl">–</span></div>
+  <div id="camBot"><button class="s" id="camX">Annulla</button><button id="shoot" aria-label="Scatta"></button><button class="s" id="camF">App Fotocamera</button></div>
+</div>
+
+<div id="dlg" class="dlg" role="dialog" aria-modal="true"><div>
+  <img id="dImg" alt="">
+  <p class="h" id="dMeta"></p>
+  <label for="dNote">Nota sulla foto (dettala)</label>
+  <div class="ta"><textarea id="dNote"></textarea><button class="mic" data-for="dNote" aria-label="Detta">🎙</button></div>
+  <div class="row" style="margin-top:10px"><button id="dDel">Scarta</button><button class="pri" id="dOk">Salva</button></div>
+</div></div>
+
+<div id="edlg" class="dlg" role="dialog" aria-modal="true"><div>
+  <h2 id="eT">Pesata</h2>
+  <label for="eKg">Peso lordo (kg) – correggilo sul valore letto nella foto del display</label>
+  <input id="eKg" inputmode="decimal">
+  <label for="eCt">Contenitore</label><select id="eCt"><option>Mastello</option><option>Sacchetto</option><option>Altro</option></select>
+  <label for="eOp">Operatori</label><select id="eOp"><option value="1">Da solo</option><option value="2">In due</option></select>
+  <label for="eNote">Nota</label><div class="ta"><textarea id="eNote"></textarea><button class="mic" data-for="eNote" aria-label="Detta">🎙</button></div>
+  <div class="thumbs" id="eTh" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:10px"><button id="eFoto">Foto display</button><button id="eDel" class="del">Elimina</button></div>
+  <div class="row" style="margin-top:8px"><button id="eX">Annulla</button><button class="pri" id="eOk">Salva</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fx = (x, d = 1) => Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '–';
+const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
+const pct = d => Math.tan(rad(d)) * 100;
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const hhmm = t => new Date(t).toLocaleTimeString('it-IT');
+const dstr = t => new Date(t).toLocaleString('it-IT');
+const day = t => new Date(t).toLocaleDateString('it-IT');
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3200); }
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(60); } catch (e) { } };
+
+/* ---------- archivio locale (IndexedDB) ---------- */
+let dbp;
+const idb = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('rilievo-strada', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('img'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+const tx = async (store, mode, fn) => { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+const put = (s, k, v) => tx(s, 'readwrite', o => o.put(v, k));
+const get = (s, k) => tx(s, 'readonly', o => o.get(k));
+const del = (s, k) => tx(s, 'readwrite', o => o.delete(k));
+const clr = s => tx(s, 'readwrite', o => o.clear());
+
+const newGiro = () => 'G' + new Date().toISOString().slice(0, 19).replace(/\D/g, '');
+const ROAD = () => ({ meta: { committente: 'SEGEN S.p.A.', comune: 'Civitella Roveto (AQ)', luogo: '', rilevatore: 'Alessandro Felli – RSPP', presenti: '', inizio: new Date().toISOString(), meteo: '', temp: '', oraServ: '06:00–07:30' }, calib: { p: 0, r: 0, how: 'nessuna' }, step: 5, stations: [], check: {} });
+const DEF = () => ({ v: 2, ...ROAD(), photos: [], pes: { giro: newGiro(), fr: 'Organico', tara: 1.2, zona: 'Civitella Roveto', rows: [] } });
+let S = DEF();
+let saveT, ready = null;
+function save() { if (ready) { ready = null; const b = document.getElementById('expZip'); if (b) b.textContent = 'Prepara pacchetto completo'; } $('#cSave').textContent = 'Salvo…'; clearTimeout(saveT); saveT = setTimeout(async () => { try { await put('kv', 'state', S); $('#cSave').textContent = 'Salvato'; $('#cSave').className = 'chip'; } catch (e) { $('#cSave').textContent = 'Errore salvataggio'; $('#cSave').className = 'chip err'; } }, 250); }
+
+/* ---------- sensori ---------- */
+const G = { x: 0, y: 0, z: 0, n: 0 };
+let fix = null, hist = [], recBuf = null, wake = null, started = false;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  const k = G.n < 5 ? 1 : 0.2; G.x += k * (a.x - G.x); G.y += k * (a.y - G.y); G.z += k * (a.z - G.z); G.n++;
+  const p = deg(Math.atan2(G.y, Math.hypot(G.x, G.z))), r = deg(Math.atan2(G.x, Math.hypot(G.y, G.z)));
+  const now = performance.now(); hist.push([now, p, r]); while (hist.length && now - hist[0][0] > 1000) hist.shift();
+  if (recBuf) recBuf.push([p, r]);
+}
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const sd = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
+function live() {
+  if (hist.length > 3 && $('#t-pend').classList.contains('on')) {
+    const ps = hist.map(h => h[1]), rs = hist.map(h => h[2]);
+    const p = median(ps) - S.calib.p, r = median(rs) - S.calib.r, s = sd(ps);
+    $('#gv').textContent = fx(Math.abs(pct(p))); $('#gd').textContent = fx(Math.abs(p)); $('#gt').textContent = fx(Math.abs(pct(r))); $('#gs').textContent = fx(s, 2);
+    $('#gs').style.color = s < 0.15 ? 'var(--ok)' : s < 0.4 ? 'var(--warn)' : 'var(--bad)';
+  }
+  if ($('#cam').classList.contains('on') && G.n) {
+    const tilt = deg(Math.atan2(G.x, G.y)); const dev = ((tilt + 45) % 90 + 90) % 90 - 45;
+    const camPitch = deg(Math.atan2(G.z, Math.hypot(G.x, G.y)));
+    $('#hz').style.transform = `rotate(${-dev}deg)`;
+    const ok = Math.abs(dev) < 1 && (!cur?.lvl || Math.abs(camPitch) < 3);
+    $('#lvl').className = ok ? 'ok' : ''; $('#lvl').textContent = `Bolla ${fx(Math.abs(dev))}°` + (cur?.lvl ? ` · fotocamera ${fx(Math.abs(camPitch))}°` : '');
+  }
+  requestAnimationFrame(live);
+}
+async function startSensors() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') { const r = await DeviceMotionEvent.requestPermission(); if (r !== 'granted') throw new Error('negato'); }
+    window.addEventListener('devicemotion', onMotion);
+    setTimeout(() => { const c = $('#cS'); if (G.n) { c.textContent = 'Sensori attivi'; c.className = 'chip on'; } else { c.textContent = 'Nessun dato dai sensori'; c.className = 'chip err'; } }, 1200);
+  } catch (e) { $('#cS').textContent = 'Sensori negati'; $('#cS').className = 'chip err'; toast('Movimento non autorizzato: Impostazioni › Safari › Movimento e orientamento'); }
+  if ('geolocation' in navigator) navigator.geolocation.watchPosition(p => { fix = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude, t: p.timestamp }; const c = $('#cG'); c.textContent = `GPS ±${Math.round(fix.acc)} m`; c.className = 'chip ' + (fix.acc <= 15 ? 'on' : ''); renderPesGps(); }, () => { $('#cG').textContent = 'GPS negato'; $('#cG').className = 'chip err'; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  await keepAwake();
+  started = true; $('#start').hidden = true; renderPesGps();
+}
+async function keepAwake() { try { if ('wakeLock' in navigator) { wake = await navigator.wakeLock.request('screen'); $('#cW').textContent = 'Schermo acceso'; $('#cW').className = 'chip on'; wake.addEventListener('release', () => { $('#cW').textContent = 'Schermo'; $('#cW').className = 'chip'; }); } } catch (e) { } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && started) keepAwake(); });
+$('#start').addEventListener('click', startSensors);
+const needSensors = () => { if (!G.n) { toast('Prima tocca "Attiva sensori" in alto'); return true; } return false; };
+const gpsCopy = () => fix && Date.now() - fix.t < 120000 ? { lat: fix.lat, lon: fix.lon, acc: fix.acc, alt: fix.alt } : null;
+const gpsTxt = g => g ? `${g.lat.toFixed(6)}, ${g.lon.toFixed(6)} ±${Math.round(g.acc)} m` : 'GPS n.d.';
+
+/* ---------- navigazione ---------- */
+function tab(t) {
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('section').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
+  if (t === 'pend') renderStations(); if (t === 'scheda') { renderMeta(); renderCheck(); } if (t === 'exp') renderEsito(); if (t === 'foto') renderShots(); if (t === 'pes') renderPes();
+  scrollTo(0, 0);
+}
+$$('nav button').forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
+
+/* ---------- dettatura ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.mic'); if (!b) return;
+  const ta = document.getElementById(b.dataset.for); if (!ta) return;
+  if (!SR) { ta.focus(); toast('Tocca il microfono della tastiera per dettare'); return; }
+  try {
+    const r = new SR(); r.lang = 'it-IT'; r.interimResults = false; r.continuous = false;
+    r.onresult = ev => { const t = [...ev.results].map(x => x[0].transcript).join(' '); ta.value = (ta.value ? ta.value.trim() + ' ' : '') + t; ta.dispatchEvent(new Event('input', { bubbles: true })); };
+    r.onend = () => b.classList.remove('on');
+    r.onerror = () => { b.classList.remove('on'); ta.focus(); toast('Dettatura non disponibile: usa il microfono della tastiera'); };
+    b.classList.add('on'); r.start();
+  } catch (err) { ta.focus(); toast('Usa il microfono della tastiera'); }
+});
+
+/* =========================================================
+   PESATE
+   ========================================================= */
+let op = '1', ct = 'Mastello', lastPes = null, armedNew = false, editId = null;
+const mine = () => S.pes.rows.filter(r => r.giro === S.pes.giro && !r.del);
+const nextN = () => S.pes.rows.filter(r => r.giro === S.pes.giro).reduce((m, r) => Math.max(m, r.n), 0) + 1;
+const netto = r => r.cont === 'Mastello' ? Math.max(0, r.kg - (num(S.pes.tara) ?? 0)) : r.kg;
+function pesStats(rows) {
+  const w = rows.map(r => r.kg); if (!w.length) return null;
+  const m = w.reduce((a, b) => a + b, 0) / w.length;
+  const s = Math.sqrt(w.reduce((a, b) => a + (b - m) ** 2, 0) / w.length);
+  const t0 = rows[0].t, t1 = rows[rows.length - 1].t, min = (t1 - t0) / 60000;
+  return { n: w.length, m, s, max: Math.max(...w), o10: w.filter(x => x > 10).length, freq: min > 0 ? (w.length - 1) / min : null, t0, t1 };
+}
+function renderPesGps() { $('#pgps').textContent = !started ? 'GPS spento: tocca "Attiva sensori" in alto per georeferenziare ogni pesata.' : fix ? `Ogni pesata prende la posizione attuale (${gpsTxt(fix)}).` : 'In attesa del GPS…'; }
+function renderPes() {
+  const rows = mine(), st = pesStats(rows);
+  $('#fr').value = S.pes.fr; $('#tara').value = fx(num(S.pes.tara) ?? 0); $('#comP').value = S.pes.zona || '';
+  $('#pn').textContent = `Pesata n. ${nextN()} · giro ${S.pes.fr} · ${S.pes.giro}`;
+  $$('#op button').forEach(b => b.classList.toggle('on', b.dataset.v === op));
+  $$('#ct button').forEach(b => b.classList.toggle('on', b.dataset.v === ct));
+  $('#pstats').innerHTML = [['Pesate', st ? st.n : 0], ['Media kg', st ? fx(st.m) : '–'], ['Max kg', st ? fx(st.max) : '–'], ['Oltre 10', st ? st.o10 : 0]].map(([l, v]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const last = lastPes && rows.find(r => r.id === lastPes);
+  const b = $('#pfoto'); b.hidden = !last; if (last) b.textContent = `Foto display · pesata n. ${last.n} (${fx(last.kg)} kg)`;
+  $('#ptab').innerHTML = rows.length ? `<tr><th class="n">n.</th><th>ora</th><th class="n">kg</th><th>tipo</th><th class="n">foto</th><th></th></tr>` + rows.slice().reverse().map(r => { const nf = S.photos.filter(p => p.pesId === r.id).length; return `<tr><td class="n">${r.n}</td><td>${hhmm(r.t)}${r.gps ? '' : ' <span class="h">no GPS</span>'}</td><td class="n kgc">${fx(r.kg)}</td><td>${esc(r.cont)}${r.op === '2' ? ', in due' : ''}</td><td class="n">${nf || '–'}</td><td><button data-edit="${esc(r.id)}">Modifica</button></td></tr>`; }).join('') : '<tr><td class="h">Nessuna pesata in questo giro.</td></tr>';
+  renderPesGps();
+}
+$('#op').addEventListener('click', e => { if (e.target.dataset.v) { op = e.target.dataset.v; renderPes(); } });
+$('#ct').addEventListener('click', e => { if (e.target.dataset.v) { ct = e.target.dataset.v; renderPes(); } });
+$('#fr').addEventListener('change', e => {
+  const v = e.target.value, rows = mine();
+  if (rows.length && !confirm(`Il giro in corso ha ${rows.length} pesate di ${S.pes.fr}.\nOK = correggi la frazione di questo giro in ${v}.\nAnnulla = inizia un nuovo giro di ${v}.`)) { S.pes.giro = newGiro(); lastPes = null; toast('Nuovo giro di ' + v); }
+  else rows.forEach(r => r.fr = v);
+  S.pes.fr = v; save(); renderPes();
+});
+$('#tara').addEventListener('change', e => { const v = num(e.target.value); if (v != null && v >= 0) { S.pes.tara = v; save(); } renderPes(); });
+$('#comP').addEventListener('input', e => { S.pes.zona = e.target.value; save(); });
+$('#save').addEventListener('click', () => {
+  const kg = num($('#kg').value);
+  if (!(kg > 0 && kg < 80)) { $('#kg').style.borderColor = 'var(--bad)'; $('#kg').focus(); return; }
+  $('#kg').style.borderColor = '';
+  const t = Date.now(), r = { id: S.pes.giro + '-' + t + '-' + Math.random().toString(36).slice(2, 6), giro: S.pes.giro, fr: S.pes.fr, zona: S.pes.zona, n: nextN(), kg, op, cont: ct, t, gps: gpsCopy(), note: '', del: false };
+  S.pes.rows.push(r); lastPes = r.id; save(); $('#kg').value = ''; op = '1'; ct = 'Mastello'; renderPes(); buzz();
+});
+$('#pfoto').addEventListener('click', () => { const r = S.pes.rows.find(x => x.id === lastPes); if (r) pesPhoto(r); });
+function pesPhoto(r) { openCam({ kind: 'pes', pesId: r.id, title: `Pesata n. ${r.n} · ${fx(r.kg)} kg`, instr: 'Inquadra il display della bilancia con il valore leggibile (anche capovolto va bene) e, se puoi, il mastello.', label: `Pesata ${r.n} · ${fx(r.kg)} kg · ${r.fr} · ${r.giro}` }); }
+$('#nuovo').addEventListener('click', () => {
+  if (!armedNew) { armedNew = true; $('#nuovo').textContent = 'Conferma'; setTimeout(() => { armedNew = false; $('#nuovo').textContent = 'Nuovo giro'; }, 3000); return; }
+  armedNew = false; $('#nuovo').textContent = 'Nuovo giro'; S.pes.giro = newGiro(); lastPes = null; save(); renderPes(); toast('Nuovo giro iniziato');
+});
+$('#ptab').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openEdit(b.dataset.edit); });
+let delArm = false;
+async function openEdit(id) {
+  const r = S.pes.rows.find(x => x.id === id); if (!r) return; editId = id; delArm = false; $('#eDel').textContent = 'Elimina';
+  $('#eT').textContent = `Pesata n. ${r.n} · ${hhmm(r.t)}`; $('#eKg').value = fx(r.kg); $('#eCt').value = r.cont; $('#eOp').value = r.op; $('#eNote').value = r.note || '';
+  const ph = S.photos.filter(p => p.pesId === id); let h = '';
+  for (const p of ph) { const u = await thumbUrl(p.key); if (u) h += `<figure><img src="${u}" alt="Foto display"><figcaption><span>${esc(hhmm(p.t))}</span></figcaption></figure>`; }
+  $('#eTh').innerHTML = h || '<p class="h">Nessuna foto collegata.</p>';
+  $('#edlg').classList.add('on');
+}
+$('#eX').addEventListener('click', () => $('#edlg').classList.remove('on'));
+$('#eOk').addEventListener('click', () => {
+  const r = S.pes.rows.find(x => x.id === editId); if (!r) return; const kg = num($('#eKg').value);
+  if (!(kg > 0 && kg < 80)) { toast('Peso non valido'); return; }
+  if (kg !== r.kg) { r.kgOrig = r.kgOrig ?? r.kg; r.kgCorr = 'da foto display'; }
+  r.kg = kg; r.cont = $('#eCt').value; r.op = $('#eOp').value; r.note = $('#eNote').value.trim();
+  save(); $('#edlg').classList.remove('on'); renderPes(); toast('Pesata aggiornata');
+});
+$('#eDel').addEventListener('click', () => {
+  if (!delArm) { delArm = true; $('#eDel').textContent = 'Conferma eliminazione'; return; }
+  const r = S.pes.rows.find(x => x.id === editId); if (r) r.del = true; if (lastPes === editId) lastPes = null;
+  save(); $('#edlg').classList.remove('on'); renderPes();
+});
+$('#eFoto').addEventListener('click', () => { const r = S.pes.rows.find(x => x.id === editId); $('#edlg').classList.remove('on'); if (r) pesPhoto(r); });
+
+/* =========================================================
+   STRADA – campi
+   ========================================================= */
+const META = [
+  { k: 'committente', l: 'Committente' }, { k: 'comune', l: 'Comune' }, { k: 'luogo', l: 'Strada / tratto', h: 'Es. Via Arzuni, traversa in salita di accesso al civico 14' },
+  { k: 'rilevatore', l: 'Rilevatore' }, { k: 'presenti', l: 'Presenti (preposto, operatori, altri)', t: 'txt' },
+  { k: 'oraServ', l: 'Fascia oraria del servizio' },
+  { k: 'meteo', l: 'Condizioni al momento del rilievo', t: 'sel', o: ['', 'Sereno, fondo asciutto', 'Nuvoloso, fondo asciutto', 'Fondo umido', 'Fondo bagnato / pioggia', 'Brina o ghiaccio', 'Neve'] },
+  { k: 'temp', l: 'Temperatura aria (°C)', t: 'num' }
+];
+const CHECK = [
+  { s: 'Geometria' },
+  { k: 'lung', l: 'Lunghezza del tratto in pendenza (m)', t: 'num', h: 'Metro a rotella, passi o app Misura. Se vuota uso l\'ultima progressiva.' },
+  { k: 'largMin', l: 'Larghezza minima della carreggiata (m)', t: 'num', h: 'Metro o app Misura (LiDAR).' },
+  { k: 'largMax', l: 'Larghezza massima (m)', t: 'num' },
+  { k: 'inversione', l: 'Area di inversione del mezzo in sommità', t: 'sel', o: ['', 'Adeguata, su area pubblica', 'Insufficiente', 'Assente', 'Solo su area privata / oltre il cancello'] },
+  { k: 'invDim', l: 'Dimensioni dell\'area di inversione (m × m)' },
+  { k: 'retro', l: 'Il mezzo dovrebbe scendere in retromarcia?', t: 'sel', o: ['', 'Sì', 'No', 'Il mezzo non può accedere'] },
+  { k: 'lati', l: 'Bordi laterali', t: 'chk', o: ['Muro', 'Scarpata o dislivello', 'Recinzione', 'Siepe / vegetazione', 'Nessuna protezione'] },
+  { s: 'Fondo stradale' },
+  { k: 'fondo', l: 'Pavimentazione', t: 'sel', o: ['', 'Calcestruzzo rigato', 'Calcestruzzo liscio', 'Asfalto', 'Autobloccanti', 'Pietra / basoli', 'Sterrato / ghiaia', 'Misto'] },
+  { k: 'stato', l: 'Stato', t: 'sel', o: ['', 'Buono', 'Degradato', 'Molto degradato / sconnesso'] },
+  { k: 'aderenza', l: 'Aderenza percepita camminando con le calzature di sicurezza', t: 'sel', o: ['', 'Buona', 'Ridotta', 'Scarsa'] },
+  { k: 'contam', l: 'Presenti sul fondo', t: 'chk', o: ['Muschio / alghe', 'Erba nelle fessure', 'Foglie', 'Ghiaia / detriti', 'Acqua / umidità', 'Brina / ghiaccio', 'Fango'] },
+  { k: 'ombra', l: 'Esposizione nelle ore del servizio', t: 'sel', o: ['', 'Soleggiata', 'Parzialmente in ombra', 'In ombra'] },
+  { s: 'Contesto' },
+  { k: 'luce', l: 'Illuminazione all\'ora del servizio', t: 'sel', o: ['', 'Adeguata', 'Scarsa', 'Assente'] },
+  { k: 'ostacoli', l: 'Insidie puntuali (griglie, gradini, buche, cordoli, cancello)', t: 'txt' },
+  { k: 'traffico', l: 'Transito di altri veicoli e pedoni', t: 'txt' },
+  { s: 'Contenitori e punto alternativo' },
+  { k: 'espos', l: 'Dove vengono esposti oggi i contenitori', t: 'txt' },
+  { k: 'distCont', l: 'Distanza dal punto di sosta sicuro del mezzo (m)', t: 'num' },
+  { k: 'dislCont', l: 'Dislivello rispetto al punto di sosta (m)', t: 'num' },
+  { k: 'alt', l: 'Punto di conferimento alternativo proposto', t: 'txt' },
+  { k: 'altGps', l: 'Posizione del punto alternativo', t: 'gps' },
+  { k: 'altDist', l: 'Distanza del punto alternativo dalle utenze (m)', t: 'num' },
+  { s: 'Mezzo e operatori' },
+  { k: 'mezzo', l: 'Mezzo di raccolta (modello, massa a pieno carico, trazione, pneumatici)', t: 'txt' },
+  { k: 'operatori', l: 'Colloquio con operatori e preposto: difficoltà, slittamenti, quasi-incidenti, chi ha deciso lo stop e perché', t: 'txt', big: 1 },
+  { s: 'LiDAR e altre misure' },
+  { k: 'lidar', l: 'Misure con app Misura / scansioni 3D (nomi dei file, valori letti)', t: 'txt', h: 'Il LiDAR non è accessibile da una pagina web: usa l\'app Misura o un\'app di scansione 3D e annota qui i valori.' },
+  { k: 'note', l: 'Note libere', t: 'txt', big: 1 }
+];
+function field(f, obj, grp) {
+  const id = grp + '_' + f.k, v = obj[f.k];
+  const h = f.h ? `<p class="h">${esc(f.h)}</p>` : '';
+  if (f.t === 'sel') return `<label for="${id}">${esc(f.l)}</label>${h}<select id="${id}" data-g="${grp}" data-k="${f.k}">${f.o.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  if (f.t === 'chk') return `<label>${esc(f.l)}</label>${h}<div class="chk">${f.o.map(o => `<label><input type="checkbox" data-g="${grp}" data-k="${f.k}" data-o="${esc(o)}"${(v || []).includes(o) ? ' checked' : ''}>${esc(o)}</label>`).join('')}</div>`;
+  if (f.t === 'txt') return `<label for="${id}">${esc(f.l)}</label>${h}<div class="ta"><textarea id="${id}" class="${f.big ? 'big' : ''}" data-g="${grp}" data-k="${f.k}">${esc(v)}</textarea><button class="mic" data-for="${id}" aria-label="Detta">🎙</button></div>`;
+  if (f.t === 'gps') return `<label>${esc(f.l)}</label>${h}<div class="row"><input id="${id}" readonly value="${esc(v ? gpsTxt(v) : '')}" placeholder="non rilevata"><button style="flex:0 0 auto" data-gps="${f.k}">Usa posizione</button></div>`;
+  return `<label for="${id}">${esc(f.l)}</label>${h}<input id="${id}" ${f.t === 'num' ? 'inputmode="decimal"' : ''} data-g="${grp}" data-k="${f.k}" value="${esc(v)}">`;
+}
+const renderMeta = () => $('#meta').innerHTML = META.map(f => field(f, S.meta, 'meta')).join('');
+const renderCheck = () => $('#check').innerHTML = CHECK.map(f => f.s ? `<h3>${esc(f.s)}</h3>` : field(f, S.check, 'check')).join('');
+document.addEventListener('input', e => {
+  const el = e.target, g = el.dataset?.g, k = el.dataset?.k; if (!g || !k) return;
+  const o = g === 'meta' ? S.meta : S.check;
+  if (el.type === 'checkbox') { const a = new Set(o[k] || []); el.checked ? a.add(el.dataset.o) : a.delete(el.dataset.o); o[k] = [...a]; }
+  else o[k] = el.value;
+  save();
+});
+document.addEventListener('change', e => { if (e.target.dataset?.g && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-gps]'); if (!b) return; const g = gpsCopy(); if (!g) { toast('GPS non disponibile: attiva i sensori'); return; } S.check[b.dataset.gps] = g; save(); renderCheck(); toast('Posizione registrata'); });
+
+/* ---------- stazioni di pendenza ---------- */
+function sample(ms) { return new Promise(res => { recBuf = []; const t0 = performance.now(); const bar = $('#recbar'); const tick = () => { const f = Math.min(1, (performance.now() - t0) / ms); bar.style.width = (f * 100) + '%'; if (f < 1) requestAnimationFrame(tick); else { const b = recBuf; recBuf = null; bar.style.width = '0'; res(b); } }; tick(); }); }
+function nextProg() { const ps = S.stations.map(s => s.prog); return ps.length ? Math.max(...ps) + S.step : 0; }
+function syncStationInputs() { $('#prog').value = nextProg(); $('#step').value = S.step; }
+$('#step').addEventListener('input', e => { const v = num(e.target.value); if (v && v > 0) { S.step = v; save(); } });
+$('#rec').addEventListener('click', async () => {
+  if (needSensors()) return;
+  const prog = num($('#prog').value); if (prog == null) { toast('Indica la progressiva'); return; }
+  $('#rec').disabled = true; $('#rec').textContent = 'Tieni fermo…';
+  const b = await sample(3000);
+  $('#rec').disabled = false; $('#rec').textContent = 'Registra stazione (3 s)';
+  if (!b || b.length < 10) { toast('Pochi dati dal sensore, riprova'); return; }
+  const p = median(b.map(x => x[0])) - S.calib.p, r = median(b.map(x => x[1])) - S.calib.r, s = sd(b.map(x => x[0]));
+  S.stations.push({ id: Date.now(), prog, pos: $('#pos').value, deg: Math.abs(p), slope: Math.abs(pct(p)), cross: Math.abs(pct(r)), sd: s, n: b.length, t: Date.now(), gps: gpsCopy(), note: $('#snote').value.trim(), calib: S.calib.how });
+  save(); $('#snote').value = ''; syncStationInputs(); renderStations();
+  toast(`Stazione ${fx(prog, 1)} m: ${fx(Math.abs(pct(p)))} %` + (s > 0.4 ? ' · instabile, valuta di ripetere' : '')); buzz();
+});
+let calA = null;
+$('#calA').addEventListener('click', async () => { if (needSensors()) return; $('#calA').textContent = 'Tieni fermo…'; const b = await sample(3000); if (!b || b.length < 10) { $('#calA').textContent = 'Misura 1'; toast('Pochi dati dal sensore, riprova'); return; } calA = { p: median(b.map(x => x[0])), r: median(b.map(x => x[1])) }; $('#calA').textContent = 'Misura 1 ✓'; $('#calB').disabled = false; $('#calInfo').textContent = 'Ora ruota il telefono di 180° sullo stesso appoggio e premi Misura 2.'; });
+$('#calB').addEventListener('click', async () => {
+  if (!calA) return; $('#calB').textContent = 'Tieni fermo…'; const b = await sample(3000); if (!b || b.length < 10) { $('#calB').textContent = 'Misura 2 (ruotato)'; toast('Pochi dati dal sensore, riprova'); return; }
+  const B = { p: median(b.map(x => x[0])), r: median(b.map(x => x[1])) };
+  S.calib = { p: (calA.p + B.p) / 2, r: (calA.r + B.r) / 2, how: 'inversione 180°', t: Date.now(), check: Math.abs(calA.p - B.p) / 2 };
+  save(); $('#calB').textContent = 'Misura 2 (ruotato)'; $('#calB').disabled = true; $('#calA').textContent = 'Misura 1'; calA = null; calInfo();
+  toast(`Taratura fatta. Pendenza del punto: ${fx(Math.abs(pct(S.calib.check)))} %`);
+});
+$('#calZ').addEventListener('click', async () => { if (needSensors()) return; $('#calZ').textContent = 'Tieni fermo…'; const b = await sample(3000); $('#calZ').textContent = 'Azzera su piano'; if (!b || b.length < 10) { toast('Pochi dati dal sensore, riprova'); return; } S.calib = { p: median(b.map(x => x[0])), r: median(b.map(x => x[1])), how: 'azzeramento su piano', t: Date.now() }; save(); $('#calZ').textContent = 'Azzera su piano'; calInfo(); toast('Zero impostato'); });
+$('#calX').addEventListener('click', () => { S.calib = { p: 0, r: 0, how: 'nessuna' }; save(); calInfo(); });
+const calInfo = () => $('#calInfo').textContent = `Taratura attuale: ${S.calib.how}` + (S.calib.how !== 'nessuna' ? ` (scarto ${fx(S.calib.p, 2)}° long., ${fx(S.calib.r, 2)}° trasv.)` : '');
+function renderStations() {
+  const st = S.stations.slice().sort((a, b) => a.prog - b.prog || a.t - b.t);
+  $('#stab').innerHTML = st.length ? `<tr><th class="n">m</th><th>Pos.</th><th class="n">%</th><th class="n">°</th><th class="n">trasv %</th><th class="n">GPS</th><th></th></tr>` + st.map(s => `<tr><td class="n">${fx(s.prog, 1)}</td><td>${esc(s.pos)}${s.note ? `<div class="h">${esc(s.note)}</div>` : ''}</td><td class="n"><b>${fx(s.slope)}</b></td><td class="n">${fx(s.deg)}</td><td class="n">${fx(s.cross)}</td><td class="n">${s.gps ? '±' + Math.round(s.gps.acc) : '–'}</td><td><button data-dst="${s.id}">✕</button></td></tr>`).join('') : '<tr><td class="h">Nessuna stazione registrata.</td></tr>';
+  drawProfile();
+}
+$('#stab').addEventListener('click', e => { const b = e.target.closest('[data-dst]'); if (!b) return; if (!confirm('Eliminare questa stazione?')) return; S.stations = S.stations.filter(s => s.id !== +b.dataset.dst); save(); renderStations(); syncStationInputs(); });
+
+/* ---------- analisi strada ---------- */
+function analyze() {
+  const best = new Map();
+  for (const s of S.stations) { const c = best.get(s.prog); if (!c || s.slope > c.v) best.set(s.prog, { p: s.prog, v: s.slope }); }
+  const P = [...best.values()].sort((a, b) => a.p - b.p);
+  if (!P.length) return null;
+  const n = P.length, L = num(S.check.lung);
+  for (let i = 0; i < n; i++) {
+    const dp = i > 0 ? P[i].p - P[i - 1].p : (n > 1 ? P[1].p - P[0].p : S.step);
+    const dn = i < n - 1 ? P[i + 1].p - P[i].p : dp;
+    let a = Math.max(0, P[i].p - dp / 2), b = P[i].p + dn / 2; if (L) b = Math.min(L, b);
+    P[i].a = a; P[i].b = Math.max(a, b);
+  }
+  const run = T => { let best = { len: 0 }, cur = null; for (const q of P) { if (q.v >= T) { cur = cur ? { a: cur.a, b: q.b } : { a: q.a, b: q.b }; if (cur.b - cur.a > best.len) best = { len: cur.b - cur.a, a: cur.a, b: cur.b }; } else cur = null; } return best; };
+  const tot = P.reduce((x, q) => x + (q.b - q.a), 0) || 1;
+  const mean = P.reduce((x, q) => x + q.v * (q.b - q.a), 0) / tot;
+  const max = Math.max(...P.map(q => q.v)), pm = P.find(q => q.v === max);
+  const crossMax = Math.max(...S.stations.map(s => s.cross));
+  const c = S.check, cont = c.contam || [];
+  const lowGrip = ['Ridotta', 'Scarsa'].includes(c.aderenza) || cont.some(x => /Muschio|Foglie|Acqua|Brina|Fango/.test(x)) || /umido|bagnato|Brina|Neve/i.test(S.meta.meteo || '');
+  const noTurn = /Insufficiente|Assente|privata/.test(c.inversione || '') || c.retro === 'Sì';
+  const r10 = run(10), r15 = run(15), r20 = run(20);
+  const why = []; let cls = 'A';
+  if (max >= 10) { cls = 'B'; why.push(`pendenza massima ${fx(max)} % (≥ 10 %)`); }
+  if (r20.len >= 10) { cls = 'C'; why.push(`C1: tratto continuo ≥ 20 % per ${fx(r20.len, 0)} m (da ${fx(r20.a, 0)} a ${fx(r20.b, 0)} m)`); }
+  if (r15.len >= 10 && lowGrip) { cls = 'C'; why.push(`C2: tratto ≥ 15 % per ${fx(r15.len, 0)} m con fondo a bassa aderenza`); }
+  if (r10.len >= 10 && noTurn) { cls = 'C'; why.push(`C3: tratto ≥ 10 % per ${fx(r10.len, 0)} m senza area di inversione pubblica adeguata (manovra in retromarcia)`); }
+  if (cls === 'A') why.push('pendenze sotto il 10 %');
+  return { P, n: S.stations.length, len: L || P[n - 1].b, mean, max, pm, crossMax, r10, r15, r20, lowGrip, noTurn, cls, why };
+}
+function drawProfile() {
+  const svg = $('#prof'), A = analyze(); const W = svg.clientWidth || 340, H = svg.clientHeight || 220;
+  if (!A) { svg.innerHTML = ''; return; }
+  const pl = 34, pr = 8, pt = 10, pb = 24, X1 = Math.max(A.len, ...A.P.map(q => q.b)), Y1 = Math.max(25, Math.ceil(A.max / 5) * 5 + 5);
+  const x = v => pl + v / (X1 || 1) * (W - pl - pr), y = v => H - pb - v / Y1 * (H - pt - pb);
+  const col = v => v >= 20 ? '#b3261e' : v >= 15 ? '#d9822b' : v >= 10 ? '#e0b000' : '#2E75B6';
+  let g = '';
+  for (let t = 0; t <= Y1; t += 5) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity="${[10, 15, 20].includes(t) ? .45 : .12}" ${[10, 15, 20].includes(t) ? 'stroke-dasharray="4 3"' : ''}/><text x="${pl - 4}" y="${y(t) + 4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${t}%</text>`;
+  g += A.P.map(q => `<rect x="${x(q.a) + 1}" y="${y(q.v)}" width="${Math.max(1, x(q.b) - x(q.a) - 2)}" height="${y(0) - y(q.v)}" rx="3" fill="${col(q.v)}"/>`).join('');
+  g += `<text x="${W - pr}" y="${H - 6}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${fx(X1, 0)} m</text><text x="${pl}" y="${H - 6}" font-size="11" fill="currentColor" opacity=".7">0 m (valle)</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g;
+}
+const roadHas = () => S.stations.length || S.photos.some(p => p.kind === 'strada') || Object.values(S.check).some(v => v && (!Array.isArray(v) || v.length));
+const roadDate = () => { const ts = [...S.stations.map(s => s.t), ...S.photos.filter(p => p.kind === 'strada').map(p => p.t)]; return ts.length ? Math.min(...ts) : Date.now(); };
+function roadSummary(A) {
+  const m = S.meta, c = S.check, L = [];
+  if (!roadHas()) return 'STRADA: nessun rilievo';
+  L.push(`SOPRALLUOGO – ${m.luogo || 'strada non indicata'}, ${m.comune}`, `Committente: ${m.committente} · Rilevatore: ${m.rilevatore}`, `Data: ${dstr(roadDate())} · Condizioni: ${m.meteo || 'n.d.'}${m.temp ? ', ' + m.temp + ' °C' : ''}`, `Presenti: ${m.presenti || 'n.d.'}`, '');
+  if (A) {
+    L.push(`PENDENZE (${A.n} letture, inclinometro dell'iPhone, taratura: ${S.calib.how})`, `Lunghezza considerata: ${fx(A.len, 0)} m`, `Pendenza massima: ${fx(A.max)} % a ${fx(A.pm.p, 1)} m dalla base`, `Pendenza media pesata: ${fx(A.mean)} %`, `Tratti continui: ≥10 % ${fx(A.r10.len, 0)} m · ≥15 % ${fx(A.r15.len, 0)} m · ≥20 % ${fx(A.r20.len, 0)} m`, `Pendenza trasversale massima: ${fx(A.crossMax)} %`, '');
+    L.push(`CLASSE PROVVISORIA: ${A.cls}`, ...A.why.map(w => '- ' + w), '');
+  } else L.push('PENDENZE: nessuna stazione registrata', '');
+  let sec = null; for (const f of CHECK) { if (f.s) { sec = f.s; continue; } let v = c[f.k]; if (f.t === 'chk') v = (v || []).join(', '); if (f.t === 'gps') v = v ? gpsTxt(v) : ''; if (v) { if (sec) { L.push(sec.toUpperCase()); sec = null; } L.push(`${f.l}: ${v}`); } }
+  const rp = S.photos.filter(p => p.kind === 'strada');
+  L.push('', `FOTO STRADA: ${rp.length}`);
+  for (const p of rp) L.push(`- ${p.shot} ${p.title} · ${hhmm(p.t)} · ${gpsTxt(p.gps)}${p.note ? ' · ' + p.note : ''}`);
+  return L.join('\n');
+}
+function giri() { const g = new Map(); for (const r of S.pes.rows) if (!r.del) { if (!g.has(r.giro)) g.set(r.giro, []); g.get(r.giro).push(r); } return [...g.entries()].map(([id, rows]) => ({ id, rows: rows.sort((a, b) => a.t - b.t) })); }
+function pesSummary() {
+  const L = ['PESATE'];
+  for (const g of giri()) { const s = pesStats(g.rows), r0 = g.rows[0]; L.push(`Giro ${g.id} · ${r0.fr} · ${r0.zona || ''} · ${day(s.t0)} ${hhmm(s.t0)}–${hhmm(s.t1)}`, `  ${s.n} ${s.n === 1 ? 'pesata' : 'pesate'} · media ${fx(s.m, 2)} kg · dev. std ${fx(s.s, 2)} · max ${fx(s.max)} kg · oltre 10 kg: ${s.o10} · ${s.freq ? fx(s.freq, 2) + ' prese/min' : ''}`, `  sacchetti: ${g.rows.filter(r => r.cont === 'Sacchetto').length} · in due: ${g.rows.filter(r => r.op === '2').length} · con foto: ${g.rows.filter(r => S.photos.some(p => p.pesId === r.id)).length} · con GPS: ${g.rows.filter(r => r.gps).length} · corrette da foto: ${g.rows.filter(r => r.kgCorr).length}`); }
+  if (L.length === 1) L.push('nessuna pesata');
+  return L.join('\n');
+}
+function renderEsito() {
+  const A = analyze(); const miss = SHOTS.filter(s => s.req && !S.photos.some(p => p.shot === s.id));
+  $('#esito').innerHTML = (A ? `<div class="gauge" style="text-align:left"><div class="s">Classe del tratto</div><div class="cls ${A.cls}">${A.cls}</div><ul>${A.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+    <div class="g3"><div><b>${fx(A.max)}</b><span>% massima</span></div><div><b>${fx(A.mean)}</b><span>% media</span></div><div><b>${fx(A.r20.len, 0)}</b><span>m ≥ 20 %</span></div></div></div>` : '<div class="note w">Nessuna stazione di pendenza registrata.</div>')
+    + (A && A.n < 5 ? '<div class="note w">Meno di 5 letture: aggiungi stazioni ogni 5 m per un profilo affidabile.</div>' : '')
+    + (S.calib.how === 'nessuna' && A ? '<div class="note w">Misure senza taratura: fai l\'inversione a 180° almeno una volta.</div>' : '')
+    + (miss.length ? `<div class="note w">Foto strada mancanti: ${miss.map(s => esc(s.id + ' ' + s.t)).join(', ')}</div>` : '<div class="note">Tutte le foto richieste della strada sono state scattate.</div>')
+    + `<div class="note">Esito provvisorio con i criteri dell'allegato MMC (C1, C2, C3): va confermato nella relazione.</div><pre>${esc(roadSummary(A))}</pre>`;
+  $('#pesito').innerHTML = `<pre>${esc(pesSummary())}</pre>`;
+}
+
+/* ---------- foto ---------- */
+const SHOTS = [
+  { id: 'F01', t: 'Imbocco da valle', i: 'Dal punto in cui la strada si stacca da quella principale, in asse con la rampa, telefono orizzontale ad altezza occhi. Includi civico o un riferimento fisso.', req: 1 },
+  { id: 'F02', t: 'Rampa intera con persona per scala', i: 'Da valle, con una persona ferma a metà rampa. Dà la scala della salita.', req: 1 },
+  { id: 'F03', t: 'Profilo laterale nel punto più ripido', i: 'Di lato, perpendicolare alla strada, telefono verticale e in bolla (indicatore verde). Inquadra il tratto più ripido con un elemento verticale (palo, persona): da questa foto si può misurare la pendenza.', req: 1, lvl: 1 },
+  { id: 'F04', t: 'Staggia e telefono nel punto più ripido', i: 'La staggia appoggiata in asse nel punto di massima pendenza, con il telefono sopra. Documenta come è stata fatta la misura.', req: 1 },
+  { id: 'F05', t: 'Fondo stradale, dettaglio', i: 'Da 50–80 cm, perpendicolare al suolo, con un riferimento di scala (metro, chiave, scarpa). Rigatura, usura, fessure.', req: 1 },
+  { id: 'F06', t: 'Contaminanti del fondo', i: 'Muschio, erba, foglie, umidità, brina: un primo piano per ciascuno.', req: 1 },
+  { id: 'F07', t: 'Larghezza minima con metro', i: 'Metro steso da bordo a bordo nel punto più stretto.', req: 1 },
+  { id: 'F08', t: 'Sommità e area di inversione', i: 'Dall\'ultimo tratto pubblico: lo spazio per girare il mezzo, o il cancello privato che lo impedisce.', req: 1 },
+  { id: 'F09', t: 'Vista da monte verso valle', i: 'Dalla sommità verso il basso, in asse: la prospettiva di chi scende con il mezzo o con un contenitore.', req: 1 },
+  { id: 'F10', t: 'Punto di esposizione dei contenitori', i: 'Dove gli utenti mettono oggi i mastelli, con la rampa visibile.', req: 1 },
+  { id: 'F11', t: 'Punto alternativo proposto', i: 'L\'area in piano per il conferimento, con la rampa e la strada principale come riferimento.', req: 1 },
+  { id: 'F12', t: 'Insidie puntuali', i: 'Griglie, gradini, buche, cordoli, cancello, illuminazione: una foto per elemento.', req: 0 },
+  { id: 'F13', t: 'Mezzo di raccolta', i: 'Se presente: il mezzo fermo ai piedi della rampa, di lato.', req: 0 },
+  { id: 'FX', t: 'Foto libera', i: 'Qualsiasi altro elemento utile. Detta una nota dopo lo scatto.', req: 0 }
+];
+const urls = new Map();
+async function thumbUrl(key) { if (urls.has(key)) return urls.get(key); let b; try { b = await get('img', key); } catch (e) { } if (!b) return ''; const u = URL.createObjectURL(b); urls.set(key, u); return u; }
+let shotTok = 0;
+async function renderShots() {
+  const tok = ++shotTok;
+  $('#shots').innerHTML = SHOTS.map(s => { const ps = S.photos.filter(p => p.shot === s.id); return `<div class="shot"><div class="t"><b>${esc(s.id)} · ${esc(s.t)}</b>${ps.length ? `<span class="done">${ps.length} foto ✓</span>` : s.req ? '<span class="todo">da fare</span>' : ''}</div><p>${esc(s.i)}</p><div class="thumbs" id="th-${s.id}"></div><div class="row" style="margin-top:8px"><button class="pri" data-shot="${s.id}">Scatta</button></div></div>`; }).join('');
+  for (const p of S.photos.filter(p => p.kind === 'strada')) { const u = await thumbUrl(p.key); if (tok !== shotTok) return; const box = document.getElementById('th-' + p.shot); if (box && u) box.insertAdjacentHTML('beforeend', `<figure><img src="${u}" alt="${esc(p.shot)}"><figcaption><span>${esc(hhmm(p.t))}</span><button data-pdel="${esc(p.key)}">✕</button></figcaption></figure>`); }
+  const pp = S.photos.filter(p => p.kind === 'pes' && p.giro === S.pes.giro); let h = '';
+  for (const p of pp) { const r = S.pes.rows.find(x => x.id === p.pesId); const u = await thumbUrl(p.key); if (tok !== shotTok) return; if (u) h += `<figure><img src="${u}" alt="Foto pesata"><figcaption><span>n.${r ? r.n : '?'} ${r ? fx(r.kg) : ''}</span><button data-pdel="${esc(p.key)}">✕</button></figcaption></figure>`; }
+  $('#pthumbs').innerHTML = h || '<p class="h">Nessuna foto delle pesate in questo giro. Si scattano dalla scheda Pesate, subito dopo SALVA o da Modifica.</p>';
+}
+let cur = null, stream = null, pending = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-shot]'); if (b) { const s = SHOTS.find(x => x.id === b.dataset.shot); openCam({ kind: 'strada', shot: s.id, title: s.id + ' · ' + s.t, instr: s.i, lvl: s.lvl, label: `${s.id} ${s.t}` }); return; }
+  const d = e.target.closest('[data-pdel]'); if (d && confirm('Eliminare questa foto?')) { S.photos = S.photos.filter(p => p.key !== d.dataset.pdel); del('img', d.dataset.pdel).catch(() => { }); save(); renderShots(); }
+});
+async function openCam(c) {
+  cur = c; $('#shoot').disabled = false; $('#camT').textContent = c.title; $('#camI').textContent = c.instr; $('#cam').classList.add('on');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false });
+    $('#vid').srcObject = stream; await $('#vid').play();
+  } catch (e) { $('#camI').textContent = 'Fotocamera dal vivo non disponibile: tocca "App Fotocamera" qui sotto.'; $('#shoot').disabled = true; }
+}
+function closeCam() { $('#cam').classList.remove('on'); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+$('#camX').addEventListener('click', () => { closeCam(); cur = null; });
+$('#camF').addEventListener('click', () => { closeCam(); $('#fileCap').click(); });
+$('#shoot').addEventListener('click', () => { const v = $('#vid'); if (!v.videoWidth) return; const meta = shotMeta(); stamp(v, v.videoWidth, v.videoHeight, meta); closeCam(); });
+$('#fileCap').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !cur) return;
+  const meta = shotMeta();
+  try { const bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); stamp(bm, bm.width, bm.height, meta); }
+  catch (err) { const im = new Image(); im.onload = () => stamp(im, im.naturalWidth, im.naturalHeight, meta); im.src = URL.createObjectURL(f); }
+});
+function shotMeta() {
+  const tilt = G.n ? deg(Math.atan2(G.x, G.y)) : null, dev = tilt == null ? null : ((tilt + 45) % 90 + 90) % 90 - 45;
+  const cp = G.n ? deg(Math.atan2(G.z, Math.hypot(G.x, G.y))) : null;
+  return { t: Date.now(), gps: gpsCopy(), roll: dev, camPitch: cp };
+}
+function stamp(src, w, h, meta) {
+  const k = Math.min(1, 2400 / Math.max(w, h)), W = Math.round(w * k), Hh = Math.round(h * k), band = Math.round(Math.max(44, W * 0.035));
+  const c = document.createElement('canvas'); c.width = W; c.height = Hh + band; const x = c.getContext('2d');
+  x.drawImage(src, 0, 0, W, Hh); x.fillStyle = '#111'; x.fillRect(0, Hh, W, band); x.fillStyle = '#fff'; x.font = `${Math.round(band * 0.42)}px -apple-system, sans-serif`; x.textBaseline = 'middle';
+  const txt = `${cur.label} · ${dstr(meta.t)} · ${gpsTxt(meta.gps)}` + (cur.kind === 'strada' ? ` · bolla ${meta.roll == null ? 'n.d.' : fx(Math.abs(meta.roll)) + '°'}` : '');
+  x.fillText(txt, Math.round(band * 0.3), Hh + band / 2, W - band * 0.6);
+  c.toBlob(b => { pending = { blob: b, meta, ctx: cur }; $('#dImg').src = URL.createObjectURL(b); $('#dMeta').textContent = txt; $('#dNote').value = ''; $('#dlg').classList.add('on'); }, 'image/jpeg', 0.88);
+}
+$('#dOk').addEventListener('click', async () => {
+  if (!pending) return; const key = 'img_' + pending.meta.t + '_' + Math.random().toString(36).slice(2, 6), c = pending.ctx;
+  try { await put('img', key, pending.blob); } catch (e) { toast('Spazio insufficiente per salvare la foto'); return; }
+  const rec = { key, kind: c.kind, t: pending.meta.t, gps: pending.meta.gps, roll: pending.meta.roll, camPitch: pending.meta.camPitch, note: $('#dNote').value.trim() };
+  if (c.kind === 'strada') Object.assign(rec, { shot: c.shot, title: c.label }); else { const r = S.pes.rows.find(x => x.id === c.pesId); Object.assign(rec, { pesId: c.pesId, giro: r ? r.giro : S.pes.giro, title: c.label }); }
+  S.photos.push(rec); save(); pending = null; $('#dlg').classList.remove('on'); toast('Foto salvata');
+  if ($('#t-foto').classList.contains('on')) renderShots(); else renderPes();
+});
+$('#dDel').addEventListener('click', () => { pending = null; $('#dlg').classList.remove('on'); });
+
+/* ---------- esportazione ---------- */
+const csvq = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+function csvRoad() {
+  const r = ['progressiva_m;posizione;pendenza_%;pendenza_gradi;trasversale_%;dev_std_gradi;letture;lat;lon;precisione_gps_m;ora;taratura;nota'];
+  for (const s of S.stations.slice().sort((a, b) => a.prog - b.prog)) r.push([fx(s.prog, 1), s.pos, fx(s.slope, 2), fx(s.deg, 2), fx(s.cross, 2), fx(s.sd, 3), s.n, s.gps ? s.gps.lat.toFixed(7) : '', s.gps ? s.gps.lon.toFixed(7) : '', s.gps ? Math.round(s.gps.acc) : '', hhmm(s.t), s.calib, csvq(s.note)].join(';'));
+  return '﻿' + r.join('\r\n');
+}
+function csvPes(rows) {
+  const r = ['giro;frazione;zona;n;data;ora;kg_lordi;kg_netti;contenitore;operatori;lat;lon;precisione_gps_m;foto;kg_originale;nota'];
+  for (const x of rows) r.push([x.giro, x.fr, csvq(x.zona), x.n, day(x.t), hhmm(x.t), fx(x.kg), fx(netto(x)), x.cont, x.op, x.gps ? x.gps.lat.toFixed(7) : '', x.gps ? x.gps.lon.toFixed(7) : '', x.gps ? Math.round(x.gps.acc) : '', S.photos.filter(p => p.pesId === x.id).length, x.kgOrig != null ? fx(x.kgOrig) : '', csvq(x.note)].join(';'));
+  return '﻿' + r.join('\r\n');
+}
+const stampName = () => new Date().toISOString().slice(0, 16).replace(/\D/g, '');
+async function deliver(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const box = $('#dlbox'); box.innerHTML = ''; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.textContent = 'Scarica ' + name; a.className = 'dl'; box.appendChild(a); toast('Tocca il link "Scarica" sotto i pulsanti');
+}
+const loadZip = () => window.JSZip ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+const hms6 = t => new Date(t).toTimeString().slice(0, 8).replace(/:/g, '');
+async function buildPack() {
+  const A = analyze();
+  try {
+    await loadZip(); const z = new JSZip();
+    z.file('dati_completi.json', JSON.stringify({ ...S, analisiStrada: A && { cls: A.cls, why: A.why, max: A.max, mean: A.mean, len: A.len, r10: A.r10, r15: A.r15, r20: A.r20 } }, null, 1));
+    z.file('riepilogo.txt', roadSummary(A) + '\n\n' + pesSummary());
+    if (S.stations.length) z.file('strada/stazioni_pendenza.csv', csvRoad());
+    for (const g of giri()) z.file(`pesate/pesate_${g.id}_${g.rows[0].fr}.csv`, csvPes(g.rows));
+    for (const p of S.photos) {
+      const bl = await get('img', p.key); if (!bl) continue;
+      if (p.kind === 'strada') z.file(`foto/strada/${p.shot}_${hms6(p.t)}.jpg`, bl);
+      else { const r = S.pes.rows.find(x => x.id === p.pesId); z.file(`foto/pesate/${p.giro}_n${String(r ? r.n : 0).padStart(3, '0')}_${r ? fx(r.kg) : 'x'}kg_${hms6(p.t)}.jpg`, bl); }
+    }
+    return { blob: await z.generateAsync({ type: 'blob' }), name: `Rilievi_SEGEN_${stampName()}.zip` };
+  } catch (e) {
+    const photos = []; for (const p of S.photos) { const bl = await get('img', p.key); if (bl) photos.push({ ...p, data: await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(bl); }) }); }
+    toast('ZIP non disponibile senza rete: preparo un unico file JSON con le foto');
+    return { blob: new Blob([JSON.stringify({ ...S, photos }, null, 1)], { type: 'application/json' }), name: `Rilievi_SEGEN_${stampName()}.json` };
+  }
+}
+$('#expZip').addEventListener('click', async () => {
+  const b = $('#expZip');
+  if (ready) { const r = ready; ready = null; b.textContent = 'Prepara pacchetto completo'; await deliver(r.blob, r.name); return; }
+  b.disabled = true; b.textContent = 'Preparo il pacchetto…';
+  try { ready = await buildPack(); b.textContent = `Invia il pacchetto (${fx(ready.blob.size / 1048576, 1)} MB)`; toast('Pacchetto pronto: tocca di nuovo per inviarlo'); }
+  catch (e) { b.textContent = 'Prepara pacchetto completo'; toast('Esportazione non riuscita'); }
+  b.disabled = false;
+});
+$('#expPes').addEventListener('click', () => { const rows = S.pes.rows.filter(r => !r.del).sort((a, b) => a.t - b.t); if (!rows.length) { toast('Nessuna pesata'); return; } deliver(new Blob([csvPes(rows)], { type: 'text/csv' }), `Pesate_SEGEN_${stampName()}.csv`); });
+$('#expCsv').addEventListener('click', () => { if (!S.stations.length) { toast('Nessuna stazione'); return; } deliver(new Blob([csvRoad()], { type: 'text/csv' }), `Pendenze_${stampName()}.csv`); });
+$('#expTxt').addEventListener('click', async () => { try { await navigator.clipboard.writeText(roadSummary(analyze()) + '\n\n' + pesSummary()); toast('Riepilogo copiato'); } catch (e) { toast('Copia non riuscita'); } });
+$('#resetS').addEventListener('click', async () => {
+  if (!confirm('Azzerare la scheda strada (pendenze, scheda e foto della strada)? Le pesate restano. Hai esportato?')) return;
+  for (const p of S.photos.filter(p => p.kind === 'strada')) await del('img', p.key).catch(() => { });
+  S.photos = S.photos.filter(p => p.kind !== 'strada'); Object.assign(S, ROAD()); save(); syncStationInputs(); calInfo(); renderEsito(); toast('Nuova scheda strada pronta');
+});
+$('#resetAll').addEventListener('click', async () => {
+  if (!confirm('Cancellare TUTTI i dati e le foto (strada e pesate)? Hai esportato il pacchetto?')) return;
+  await clr('img').catch(() => { }); S = DEF(); lastPes = null; urls.clear(); await put('kv', 'state', S).catch(() => { }); syncStationInputs(); calInfo(); tab('pes'); toast('Archivio azzerato');
+});
+
+/* ---------- avvio ---------- */
+(async () => {
+  renderPes(); syncStationInputs(); calInfo(); requestAnimationFrame(live);
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
+  try {
+    const s = await Promise.race([get('kv', 'state'), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))]);
+    if (s && s.v === 1) { S = Object.assign(DEF(), s, { v: 2 }); S.photos = (s.photos || []).map(p => ({ kind: 'strada', ...p })); save(); }
+    else if (s && s.v === 2) S = Object.assign(DEF(), s);
+    renderPes(); syncStationInputs(); calInfo();
+  } catch (e) { toast('Archivio locale non disponibile: esporta spesso il pacchetto'); }
+  if (!window.isSecureContext) toast('Apri la pagina da un indirizzo https: senza, sensori e GPS non funzionano');
+})();
+}
+</script>
+</body>
+</html>
